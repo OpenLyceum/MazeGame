@@ -57,11 +57,11 @@ and acceleration are not integrated; switching to this mode zeros **v** and **a*
 r ← r + v · Δt
 ```
 
-**Acceleration mode** — each step (velocity then position, with constant-a over Δt):
+**Acceleration mode** — each step (position using pre-step velocity, then velocity, with constant-a over Δt):
 
 ```
-v ← v + a · Δt
 r ← r + v · Δt + ½ a · Δt²
+v ← v + a · Δt
 ```
 
 **Wall collision** (Velocity and Acceleration modes): if the particle overlaps a wall after
