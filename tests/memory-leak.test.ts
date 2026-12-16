@@ -13,6 +13,9 @@ import { ControlMode } from "../src/maze-game/model/ControlMode.js";
 import { MazeGameModel } from "../src/maze-game/model/MazeGameModel.js";
 import { Particle } from "../src/maze-game/model/Particle.js";
 import { ArenaNode } from "../src/maze-game/view/ArenaNode.js";
+import { ControlPanel } from "../src/maze-game/view/ControlPanel.js";
+import { HudNode } from "../src/maze-game/view/HudNode.js";
+import { LevelSelector } from "../src/maze-game/view/LevelSelector.js";
 import { MazeGameInfoDialog } from "../src/maze-game/view/MazeGameInfoDialog.js";
 import { MazeGameScreenSummaryContent } from "../src/maze-game/view/MazeGameScreenSummaryContent.js";
 import { describeDisposalLeaks, expectNoListenerGrowth, forceGC } from "./helpers/memoryLeak.js";
@@ -124,6 +127,21 @@ describeDisposalLeaks([
     name: "ArenaNode",
     create: createArenaNode,
     keepAlive: () => [sharedModel, ...arenaLinkedProperties],
+  },
+  {
+    name: "ControlPanel",
+    create: () => new ControlPanel(sharedModel),
+    keepAlive: () => [sharedModel],
+  },
+  {
+    name: "HudNode",
+    create: () => new HudNode(sharedModel),
+    keepAlive: () => [sharedModel],
+  },
+  {
+    name: "LevelSelector",
+    create: () => new LevelSelector(sharedModel),
+    keepAlive: () => [sharedModel],
   },
 ]);
 

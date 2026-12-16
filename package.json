@@ -32,7 +32,6 @@
     "fix": "biome check --write .",
     "format": "biome format --write .",
     "icons": "node scripts/generate-icons.ts",
-    "postinstall": "node scripts/ensure-rolldown-binding.ts",
     "knip": "knip",
     "lint": "biome check --error-on-warnings .",
     "prepare": "test \"$(git rev-parse --show-toplevel 2>/dev/null)\" = \"$PWD\" && git config core.hooksPath .githooks || true",

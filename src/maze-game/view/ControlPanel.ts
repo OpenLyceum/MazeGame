@@ -45,6 +45,7 @@ type ControlPanelSelfOptions = {
 type ControlPanelOptions = ControlPanelSelfOptions & PanelOptions;
 
 export class ControlPanel extends Panel {
+  private readonly contentRef: VBox;
   private readonly padRef: VoicingNode;
   private readonly padLayerRef: Node;
   private readonly padDragListener: DragListener;
@@ -197,6 +198,7 @@ export class ControlPanel extends Panel {
     });
     pad.addInputListener(this.padKeyboardListener);
 
+    this.contentRef = content;
     this.padRef = pad;
     this.padLayerRef = padLayer;
     this.arrowRef = arrow;
@@ -318,15 +320,16 @@ export class ControlPanel extends Panel {
   }
 
   public override dispose(): void {
-    for (const derivedProperty of this.derivedProperties) {
-      derivedProperty.dispose();
-    }
     this.reflectMultilink.dispose();
-    this.controlModeBridgeProperty.dispose();
     this.padLayerRef.removeInputListener(this.padDragListener);
     this.padDragListener.dispose();
     this.padRef.removeInputListener(this.padKeyboardListener);
     this.padKeyboardListener.dispose();
     super.dispose();
+    this.contentRef.disposeSubtree();
+    for (const derivedProperty of this.derivedProperties) {
+      derivedProperty.dispose();
+    }
+    this.controlModeBridgeProperty.dispose();
   }
 }

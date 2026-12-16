@@ -31,6 +31,7 @@ type LevelSelectorSelfOptions = {
 type LevelSelectorOptions = LevelSelectorSelfOptions & PanelOptions;
 
 export class LevelSelector extends Panel {
+  private readonly contentRef: VBox;
   private readonly levelNameBridgeProperty: Property<LevelKey>;
 
   public constructor(model: MazeGameModel, providedOptions?: LevelSelectorOptions) {
@@ -112,6 +113,7 @@ export class LevelSelector extends Panel {
     radioGroup.accessibleName = strings.titleStringProperty;
     radioGroup.accessibleHelpText = StringManager.getInstance().getA11yStrings().levelSelectorHelpStringProperty;
 
+    this.contentRef = content;
     this.levelNameBridgeProperty = levelNameBridgeProperty;
 
     model.levelNameProperty.link(
@@ -134,7 +136,8 @@ export class LevelSelector extends Panel {
   }
 
   public override dispose(): void {
-    this.levelNameBridgeProperty.dispose();
     super.dispose();
+    this.contentRef.disposeSubtree();
+    this.levelNameBridgeProperty.dispose();
   }
 }

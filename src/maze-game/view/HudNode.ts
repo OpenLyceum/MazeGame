@@ -25,8 +25,7 @@ type HudNodeSelfOptions = {
 type HudNodeOptions = HudNodeSelfOptions & PanelOptions;
 
 export class HudNode extends Panel {
-  private readonly elapsedTimeNodeRef: ElapsedTimeNode;
-  private readonly collisionsDisplayRef: NumberDisplay;
+  private readonly contentRef: VBox;
   private readonly derivedProperties: Array<{ dispose(): void }> = [];
 
   public constructor(model: MazeGameModel, providedOptions?: HudNodeOptions) {
@@ -131,8 +130,7 @@ export class HudNode extends Panel {
     const { interruptInput: _interruptInput, ...panelOptions } = options;
     super(content, panelOptions);
 
-    this.elapsedTimeNodeRef = elapsedTimeNode;
-    this.collisionsDisplayRef = collisionsDisplay;
+    this.contentRef = content;
 
     // All DerivedProperties are created after super() so they push directly
     // into this.derivedProperties without needing a pre-super staging array.
@@ -173,11 +171,10 @@ export class HudNode extends Panel {
   }
 
   public override dispose(): void {
+    super.dispose();
+    this.contentRef.disposeSubtree();
     for (const derivedProperty of this.derivedProperties) {
       derivedProperty.dispose();
     }
-    this.elapsedTimeNodeRef.dispose();
-    this.collisionsDisplayRef.dispose();
-    super.dispose();
   }
 }
