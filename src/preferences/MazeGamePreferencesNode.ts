@@ -17,7 +17,7 @@ import type { MazeGamePreferencesModel } from "./MazeGamePreferencesModel.js";
 
 export class MazeGamePreferencesNode extends HBox {
   public constructor(preferencesModel: MazeGamePreferencesModel, parentTandem: Tandem) {
-    const strings = StringManager.getInstance().getPreferencesStrings();
+    const strings = StringManager.getInstance().getPreferences();
 
     const label = new Text(strings.particleTraceStringProperty, {
       font: new PhetFont({

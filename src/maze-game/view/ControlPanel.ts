@@ -65,7 +65,7 @@ export class ControlPanel extends Panel {
   public constructor(model: MazeGameModel, providedOptions?: ControlPanelOptions) {
     const stringManager = StringManager.getInstance();
     const strings = stringManager.getControlModeStrings();
-    const a11yStrings = stringManager.getA11yStrings();
+    const a11yStrings = stringManager.getMazeGameA11yStrings();
 
     const options = optionize<ControlPanelOptions, ControlPanelSelfOptions, PanelOptions>()(
       {

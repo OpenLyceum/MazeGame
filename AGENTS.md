@@ -47,7 +47,7 @@ Follows the shared [OpenLyceum accessibility convention](https://github.com/Open
 `MazeGameScreenView` registers `MazeGameScreenSummaryContent` (structured regions + live
 current-details) via `setScreenSummaryContent`, and orders the PDOM via
 `pdomPlayAreaNode`/`pdomControlAreaNode`. A11y strings live under the top-level `a11y` key in
-each locale JSON, via `StringManager.getA11yStrings()`.
+each locale JSON, nested per screen as `a11y.mazeGame` (via `StringManager.getMazeGameA11yStrings()`; `getA11yStrings()` returns the whole tree).
 
 ## Compliance carve-outs
 

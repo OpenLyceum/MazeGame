@@ -27,10 +27,6 @@
     "nextLevel": "Niveau suivant",
     "resetAll": "Tout réinitialiser"
   },
-  "preferences": {
-    "particleTrace": "Trajectoire",
-    "particleTraceDescription": "Afficher le chemin parcouru par la particule."
-  },
   "info": {
     "title": "Informations sur le jeu",
     "introduction": "Dirigez la particule rouge vers la case d'arrivée. Choisissez Position, Vitesse ou Accélération et utilisez le panneau de contrôle ou les flèches / Z, Q, S, D. Atteignez le but avec <b>zéro collision</b> pour gagner.",
@@ -47,34 +43,40 @@
     "stopMotionDescription": "En mode Vitesse ou Accélération, remet la vitesse ou l'accélération à zéro."
   },
   "a11y": {
-    "controlPad": "Panneau de contrôle",
-    "controlPadHelpPosition": "Faites glisser le bouton ou utilisez les flèches pour régler la position.",
-    "controlPadHelpVelocity": "Faites glisser le bouton ou utilisez les flèches pour régler la vitesse. Espace pour arrêter.",
-    "controlPadHelpAcceleration": "Faites glisser le bouton ou utilisez les flèches pour régler l'accélération. Espace pour arrêter.",
-    "particle": "Particule",
-    "particleHelpPosition": "Mode Position. Utilisez le panneau de contrôle ou les flèches.",
-    "particleHelpVelocity": "Mode Vitesse. Utilisez le panneau de contrôle ou les flèches.",
-    "particleHelpAcceleration": "Mode Accélération. Utilisez le panneau de contrôle ou les flèches.",
-    "timeDisplayPattern": "Temps écoulé, {{value}}",
-    "collisionsDisplayPattern": "Collisions avec un mur, {{value}}",
-    "hudPanel": "État de la partie et contrôles du niveau",
-    "levelComplete": "But atteint sans collision",
-    "collisionAlert": "Collision avec un mur",
-    "levelCompleteAlert": "But atteint sans collision",
-    "levelChangedPattern": "Niveau actuel, {{level}}",
-    "controlModeChangedPattern": "Mode de contrôle, {{mode}}",
-    "levelSelectorHelp": "Choisissez un niveau de labyrinthe. Réinitialise la partie en cours.",
-    "positionModeHelp": "Définit directement la position de la particule.",
-    "velocityModeHelp": "Définit la vitesse de la particule. Espace pour arrêter le mouvement.",
-    "accelerationModeHelp": "Définit l'accélération de la particule. Espace pour arrêter le mouvement.",
-    "screenSummary": {
-      "playArea": "Dirigez la particule rouge dans le labyrinthe jusqu'à la case d'arrivée. Atteignez le but sans aucune collision pour gagner.",
-      "controlArea": "Choisissez Position, Vitesse ou Accélération. Utilisez le panneau de contrôle ou les flèches. Choisissez un niveau et suivez le temps et les collisions.",
-      "interactionHint": "Les flèches ou W, A, S, D contrôlent la particule. Espace arrête le mouvement en mode Vitesse ou Accélération.",
-      "currentLevelPattern": "Niveau actuel, {{level}}",
-      "currentModePattern": "Mode de contrôle, {{mode}}",
-      "collisionCountPattern": "Collisions avec un mur, {{value}}",
-      "wonStatus": "Niveau terminé"
+    "mazeGame": {
+      "controlPad": "Panneau de contrôle",
+      "controlPadHelpPosition": "Faites glisser le bouton ou utilisez les flèches pour régler la position.",
+      "controlPadHelpVelocity": "Faites glisser le bouton ou utilisez les flèches pour régler la vitesse. Espace pour arrêter.",
+      "controlPadHelpAcceleration": "Faites glisser le bouton ou utilisez les flèches pour régler l'accélération. Espace pour arrêter.",
+      "particle": "Particule",
+      "particleHelpPosition": "Mode Position. Utilisez le panneau de contrôle ou les flèches.",
+      "particleHelpVelocity": "Mode Vitesse. Utilisez le panneau de contrôle ou les flèches.",
+      "particleHelpAcceleration": "Mode Accélération. Utilisez le panneau de contrôle ou les flèches.",
+      "timeDisplayPattern": "Temps écoulé, {{value}}",
+      "collisionsDisplayPattern": "Collisions avec un mur, {{value}}",
+      "hudPanel": "État de la partie et contrôles du niveau",
+      "levelComplete": "But atteint sans collision",
+      "collisionAlert": "Collision avec un mur",
+      "levelCompleteAlert": "But atteint sans collision",
+      "levelChangedPattern": "Niveau actuel, {{level}}",
+      "controlModeChangedPattern": "Mode de contrôle, {{mode}}",
+      "levelSelectorHelp": "Choisissez un niveau de labyrinthe. Réinitialise la partie en cours.",
+      "positionModeHelp": "Définit directement la position de la particule.",
+      "velocityModeHelp": "Définit la vitesse de la particule. Espace pour arrêter le mouvement.",
+      "accelerationModeHelp": "Définit l'accélération de la particule. Espace pour arrêter le mouvement.",
+      "screenSummary": {
+        "playArea": "Dirigez la particule rouge dans le labyrinthe jusqu'à la case d'arrivée. Atteignez le but sans aucune collision pour gagner.",
+        "controlArea": "Choisissez Position, Vitesse ou Accélération. Utilisez le panneau de contrôle ou les flèches. Choisissez un niveau et suivez le temps et les collisions.",
+        "interactionHint": "Les flèches ou W, A, S, D contrôlent la particule. Espace arrête le mouvement en mode Vitesse ou Accélération.",
+        "currentLevelPattern": "Niveau actuel, {{level}}",
+        "currentModePattern": "Mode de contrôle, {{mode}}",
+        "collisionCountPattern": "Collisions avec un mur, {{value}}",
+        "wonStatus": "Niveau terminé"
+      }
     }
+  },
+  "preferences": {
+    "particleTrace": "Trajectoire",
+    "particleTraceDescription": "Afficher le chemin parcouru par la particule."
   }
 }

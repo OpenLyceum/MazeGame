@@ -54,7 +54,7 @@ const descriptionAlertNode = new Node();
 const arenaTraceEnabledProperty = new BooleanProperty(true);
 const arenaTransform = ModelViewTransform2.createSinglePointScaleMapping(Vector2.ZERO, new Vector2(300, 300), 40);
 const arenaBounds = new Bounds2(0, 0, 600, 600);
-const a11yStrings = StringManager.getInstance().getA11yStrings();
+const a11yStrings = StringManager.getInstance().getMazeGameA11yStrings();
 
 /** Sim-lifetime string, accessible-name, preference and model Properties ArenaNode links to. */
 const arenaLinkedProperties: readonly object[] = [

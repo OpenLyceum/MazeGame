@@ -34,7 +34,7 @@ export class MazeGameDescriber extends Disposable {
   public constructor(model: MazeGameModel, descriptionAlertNode: Node) {
     super();
 
-    const a11yStrings = StringManager.getInstance().getA11yStrings();
+    const a11yStrings = StringManager.getInstance().getMazeGameA11yStrings();
 
     const levelNameStringProperty = createLevelNameStringProperty(model);
     const controlModeNameStringProperty = createControlModeNameStringProperty(model);

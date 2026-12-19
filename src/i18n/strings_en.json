@@ -27,10 +27,6 @@
     "nextLevel": "Next Level",
     "resetAll": "Reset All"
   },
-  "preferences": {
-    "particleTrace": "Particle trace",
-    "particleTraceDescription": "Show the path traveled by the particle."
-  },
   "info": {
     "title": "Game Information",
     "introduction": "Drive the red particle to the finish tile. Choose Position, Velocity, or Acceleration and use the control pad or the arrow keys / WASD. Reach the goal with <b>zero wall collisions</b> to win.",
@@ -47,34 +43,40 @@
     "stopMotionDescription": "In Velocity or Acceleration mode, sets velocity or acceleration to zero."
   },
   "a11y": {
-    "controlPad": "Control pad",
-    "controlPadHelpPosition": "Drag the knob or use arrow keys to set particle position.",
-    "controlPadHelpVelocity": "Drag the knob or use arrow keys to set velocity. Press Space to stop.",
-    "controlPadHelpAcceleration": "Drag the knob or use arrow keys to set acceleration. Press Space to stop.",
-    "particle": "Particle",
-    "particleHelpPosition": "Position mode. Use the control pad or arrow keys to move the particle.",
-    "particleHelpVelocity": "Velocity mode. Use the control pad or arrow keys to set velocity.",
-    "particleHelpAcceleration": "Acceleration mode. Use the control pad or arrow keys to set acceleration.",
-    "timeDisplayPattern": "Elapsed time, {{value}}",
-    "collisionsDisplayPattern": "Wall collisions, {{value}}",
-    "hudPanel": "Game status and level controls",
-    "levelComplete": "Goal reached with zero collisions",
-    "collisionAlert": "Collision with wall",
-    "levelCompleteAlert": "Goal reached with zero collisions",
-    "levelChangedPattern": "Now playing {{level}}",
-    "controlModeChangedPattern": "Control mode, {{mode}}",
-    "levelSelectorHelp": "Choose a maze level. Resets the current game.",
-    "positionModeHelp": "Sets particle position directly.",
-    "velocityModeHelp": "Sets particle velocity. Press Space to stop motion.",
-    "accelerationModeHelp": "Sets particle acceleration. Press Space to stop motion.",
-    "screenSummary": {
-      "playArea": "Drive the red particle through the maze to the finish tile. Reach the goal with zero wall collisions to win.",
-      "controlArea": "Choose Position, Velocity, or Acceleration. Use the control pad or arrow keys. Pick a level and track elapsed time and collisions.",
-      "interactionHint": "Arrow keys or W, A, S, D control the particle. Space stops motion in Velocity or Acceleration mode.",
-      "currentLevelPattern": "Current level, {{level}}",
-      "currentModePattern": "Control mode, {{mode}}",
-      "collisionCountPattern": "Wall collisions, {{value}}",
-      "wonStatus": "Level complete"
+    "mazeGame": {
+      "controlPad": "Control pad",
+      "controlPadHelpPosition": "Drag the knob or use arrow keys to set particle position.",
+      "controlPadHelpVelocity": "Drag the knob or use arrow keys to set velocity. Press Space to stop.",
+      "controlPadHelpAcceleration": "Drag the knob or use arrow keys to set acceleration. Press Space to stop.",
+      "particle": "Particle",
+      "particleHelpPosition": "Position mode. Use the control pad or arrow keys to move the particle.",
+      "particleHelpVelocity": "Velocity mode. Use the control pad or arrow keys to set velocity.",
+      "particleHelpAcceleration": "Acceleration mode. Use the control pad or arrow keys to set acceleration.",
+      "timeDisplayPattern": "Elapsed time, {{value}}",
+      "collisionsDisplayPattern": "Wall collisions, {{value}}",
+      "hudPanel": "Game status and level controls",
+      "levelComplete": "Goal reached with zero collisions",
+      "collisionAlert": "Collision with wall",
+      "levelCompleteAlert": "Goal reached with zero collisions",
+      "levelChangedPattern": "Now playing {{level}}",
+      "controlModeChangedPattern": "Control mode, {{mode}}",
+      "levelSelectorHelp": "Choose a maze level. Resets the current game.",
+      "positionModeHelp": "Sets particle position directly.",
+      "velocityModeHelp": "Sets particle velocity. Press Space to stop motion.",
+      "accelerationModeHelp": "Sets particle acceleration. Press Space to stop motion.",
+      "screenSummary": {
+        "playArea": "Drive the red particle through the maze to the finish tile. Reach the goal with zero wall collisions to win.",
+        "controlArea": "Choose Position, Velocity, or Acceleration. Use the control pad or arrow keys. Pick a level and track elapsed time and collisions.",
+        "interactionHint": "Arrow keys or W, A, S, D control the particle. Space stops motion in Velocity or Acceleration mode.",
+        "currentLevelPattern": "Current level, {{level}}",
+        "currentModePattern": "Control mode, {{mode}}",
+        "collisionCountPattern": "Wall collisions, {{value}}",
+        "wonStatus": "Level complete"
+      }
     }
+  },
+  "preferences": {
+    "particleTrace": "Particle trace",
+    "particleTraceDescription": "Show the path traveled by the particle."
   }
 }

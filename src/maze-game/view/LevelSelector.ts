@@ -92,8 +92,8 @@ export class LevelSelector extends Panel {
           deselectedColor: MazeGameColors.levelButtonUnselectedColorProperty,
           centerColor: MazeGameColors.foregroundColorProperty,
         },
-        accessibleHelpText: StringManager.getInstance().getA11yStrings().levelSelectorHelpStringProperty,
-        voicingHintResponse: StringManager.getInstance().getA11yStrings().levelSelectorHelpStringProperty,
+        accessibleHelpText: StringManager.getInstance().getMazeGameA11yStrings().levelSelectorHelpStringProperty,
+        voicingHintResponse: StringManager.getInstance().getMazeGameA11yStrings().levelSelectorHelpStringProperty,
         tandem,
       },
     );
@@ -111,7 +111,8 @@ export class LevelSelector extends Panel {
 
     super(content, panelOptions);
     radioGroup.accessibleName = strings.titleStringProperty;
-    radioGroup.accessibleHelpText = StringManager.getInstance().getA11yStrings().levelSelectorHelpStringProperty;
+    radioGroup.accessibleHelpText =
+      StringManager.getInstance().getMazeGameA11yStrings().levelSelectorHelpStringProperty;
 
     this.contentRef = content;
     this.levelNameBridgeProperty = levelNameBridgeProperty;
