@@ -31,7 +31,7 @@ export class HudNode extends Panel {
   public constructor(model: MazeGameModel, providedOptions?: HudNodeOptions) {
     const stringManager = StringManager.getInstance();
     const strings = stringManager.getHudStrings();
-    const a11yStrings = stringManager.getA11yStrings();
+    const a11yStrings = stringManager.getMazeGameA11yStrings();
 
     const options = optionize<HudNodeOptions, HudNodeSelfOptions, PanelOptions>()(
       {

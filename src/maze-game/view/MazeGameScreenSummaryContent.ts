@@ -18,7 +18,7 @@ export class MazeGameScreenSummaryContent extends ScreenSummaryContent {
   private readonly derivedProperties: Array<{ dispose(): void }> = [];
 
   public constructor(model: MazeGameModel) {
-    const a11yStrings = StringManager.getInstance().getA11yStrings();
+    const a11yStrings = StringManager.getInstance().getMazeGameA11yStrings();
     const summaryStrings = a11yStrings.screenSummary;
     const derivedProperties: Array<{ dispose(): void }> = [];
 

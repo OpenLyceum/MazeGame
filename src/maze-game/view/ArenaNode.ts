@@ -312,7 +312,7 @@ export class ArenaNode extends Node {
     this.modelRef = model;
 
     const stringManager = StringManager.getInstance();
-    const a11yStrings = stringManager.getA11yStrings();
+    const a11yStrings = stringManager.getMazeGameA11yStrings();
 
     this.floorRect = new Rectangle(viewBounds, {
       fill: MazeGameColors.floorColorProperty,
