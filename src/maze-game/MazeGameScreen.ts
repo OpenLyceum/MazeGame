@@ -28,7 +28,7 @@ export class MazeGameScreen extends Screen<MazeGameModel, MazeGameScreenView> {
       optionize<MazeGameScreenOptions, EmptySelfOptions, ScreenOptions>()(
         {
           backgroundColorProperty: MazeGameColors.backgroundColorProperty,
-          createKeyboardHelpNode: (): MazeGameKeyboardHelpContent => new MazeGameKeyboardHelpContent(),
+          createKeyboardHelpNode: () => new MazeGameKeyboardHelpContent(),
         },
         options,
       ),
