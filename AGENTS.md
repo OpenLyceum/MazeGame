@@ -51,7 +51,7 @@ each locale JSON, nested per screen as `a11y.mazeGame` (via `StringManager.getMa
 
 ## Compliance carve-outs
 
-None.
+- `test:query-params`: headless Playwright smoke tests for the sim's query parameters (`scripts/check-query-params.ts`).
 
 ## Testing
 
