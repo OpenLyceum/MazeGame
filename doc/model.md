@@ -1,101 +1,62 @@
-# Model - Maze Game
+# Maze Game — Model
 
-This document describes the model (the underlying physics, math, and behavior) for the simulation,
-in terms appropriate for an educator. It is the companion to
-[implementation-notes.md](./implementation-notes.md), which targets developers.
+See the [implementation notes](implementation-notes.md) for input handling and contact detection.
 
 ## Overview
 
-Maze Game is a **kinematics puzzle** in which students drive a particle through **tile-based
-mazes** by controlling **position**, **velocity**, or **acceleration**. The learning goal is to
-connect the three descriptions of motion and to see how **collisions** — resetting velocity (and
-acceleration) at walls — affect whether a carefully planned path can reach the goal.
-
-Four levels increase wall density and path complexity, from an open **Practice** layout to
-**Certain Death** narrow passages.
-
-Key ideas a student should take away:
-
-- The same destination may be easy in Position mode but require anticipating momentum in Velocity
-  or Acceleration mode.
-- A wall collision stops progress toward a "perfect" run: the finish counts as closed until reset.
-- Integration builds velocity and position from acceleration over time; constant acceleration
-  produces parabolic paths until a wall intervenes.
+Guide the red particle from the upper right to the finish near the lower
+left without touching a wall. Start in Position mode on **Practice**, an
+open arena whose edges still count as walls. **Level 1** adds a barrier,
+**Level 2** adds winding corridors and **Certain Death** has narrow passages.
+Drag the control pad or use the arrow keys or WASD. Pressing the particle
+itself brings up help for the current mode.
 
 ## Quantities and units
 
-| Quantity | Symbol | Units | Notes |
-|---|---|---|---|
-| Position | **r** = (x, y) | m | Origin at grid center; 32 × 14 tiles × 1 m |
-| Velocity | **v** | m/s | Set in Velocity mode (pad or keyboard) |
-| Acceleration | **a** | m/s² | Set in Acceleration mode |
-| Particle radius | — | m | 0.375 (collision geometry) |
-| Time | t | s | Starts when the particle leaves the start tile |
-| Collisions | — | count | Fresh wall contacts only (not sustained overlap) |
+Each arena has 32 columns and 14 rows of 1 m square tiles. The origin is
+at the center, with x increasing rightward and y downward. The particle
+has radius 0.375 m. The optional trace is initially off.
 
-## The maze
+| Mode | Pad input per axis | Keyboard input |
+|---|---|---|
+| Position | x from −16 to 16 m, y from −7 to 7 m | Move 0.5 m per step |
+| Velocity | −8 to 8 m/s | Set speed to 4 m/s |
+| Acceleration | −2 to 2 m/s² | Set acceleration magnitude to 1 m/s² |
 
-Each level is a fixed ASCII grid:
+The square pad sets components independently. At a corner the vector
+magnitude exceeds either component limit. The keyboard calculation
+normalizes a combined direction before applying the listed magnitude.
 
-| Tile | Meaning |
-|---|---|
-| Open floor | Passable |
-| Wall | Collision — push-back and zero velocity |
-| Start | Initial spawn |
-| Finish | Goal tile |
+## What continues after input stops?
 
-Grid size: **32 columns × 14 rows**, 1 m per tile → **32 m × 14 m** playable area.
+**Position** sets the center directly and clears velocity and acceleration
+on entry. **Velocity** clears acceleration on entry and advances position
+by h**v** each step. Space sets velocity to zero.
 
-## Governing equations
+**Acceleration** retains the existing velocity. Each step of h = 1/60 s uses
 
-**Position mode** — the student sets **r** directly (drag, control pad, or arrow keys). Velocity
-and acceleration are not integrated; switching to this mode zeros **v** and **a**.
+**r**₁ = **r**₀ + h**v**₀ + ½h²**a**, **v**₁ = **v**₀ + h**a**.
 
-**Velocity mode** — each step:
+Space sets acceleration to zero. A moving particle then coasts at constant
+velocity. To stop it, switch to Velocity and press Space.
 
-```
-r ← r + v · Δt
-```
+## Timing and winning
 
-**Acceleration mode** — each step (position using pre-step velocity, then velocity, with constant-a over Δt):
-
-```
-r ← r + v · Δt + ½ a · Δt²
-v ← v + a · Δt
-```
-
-**Wall collision** (Velocity and Acceleration modes): if the particle overlaps a wall after
-integration, it is moved back (bisection to the last free point), **v** → 0, and **a** → 0 in
-Acceleration mode. Each new contact increments the collision counter; resting against a wall does
-not add repeat counts.
-
-## Winning and timing
-
-- **Win** — particle overlaps the finish tile with **zero collisions** on that attempt.
-- After any collision, the finish appears **closed** until the level is reset.
-- The timer runs only after the particle **leaves the start tile**, so setup time is excluded.
-
-## Levels
-
-| Level | Character |
-|---|---|
-| Practice | Open path, no walls |
-| Level 1 | Simple wall maze |
-| Level 2 | Denser obstacles |
-| Certain Death | Narrow passages |
+The clock starts on the first step that puts the center more than 0.1 m
+from its starting point, even within the start tile. Returning there does
+not pause the clock. Touching the finish with zero collisions wins and
+freezes the run. After a collision, reset the level for another attempt.
 
 ## Simplifications and assumptions
 
-- **Pure kinematics** — no forces, mass, or friction beyond collision rules.
-- **Circular particle** against axis-aligned tile walls; collision uses tile sampling at particle
-  radius.
-- **Fixed internal timestep** — frame-rate independent integration.
-- **Diagonal keyboard input** — axis keys combine without normalization, so diagonal motion can
-  exceed single-axis speed (documented deviation from ideal vector magnitude).
+The game prescribes motion without forces or friction. Wall contact in
+Position mode counts even though the particle can remain inside a wall.
+In Velocity and Acceleration modes, a new overlap stops the particle near
+the last free point and clears the driving vector. There is no bounce.
+A sustained overlap counts once. Tests use positions sampled each step,
+so a sufficiently large jump can skip an intervening tile.
 
 ## References
 
-- Two-dimensional kinematics and motion graphs, introductory mechanics (e.g. Halliday, Resnick &
-  Walker, Ch. 4).
-- PhET Interactive Simulations, [*Maze Game*](https://phet.colorado.edu/en/simulations/maze-game)
-  (University of Colorado) — original Java simulation this port reimplements.
+PhET Interactive Simulations, [Maze Game](https://phet.colorado.edu/en/simulations/maze-game),
+the original kinematics puzzle.
