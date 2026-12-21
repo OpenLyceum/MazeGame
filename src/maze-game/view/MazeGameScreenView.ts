@@ -208,7 +208,7 @@ export class MazeGameScreenView extends ScreenView {
 
     this.screenSummaryContentRef = new MazeGameScreenSummaryContent(model);
     this.setScreenSummaryContent(this.screenSummaryContentRef);
-    this.mazeGameDescriber = new MazeGameDescriber(model, this);
+    this.mazeGameDescriber = new MazeGameDescriber(model, this.arenaNode);
 
     this.children = [
       this.arenaNode,

@@ -5,7 +5,7 @@
 import { BooleanProperty, Property } from "scenerystack/axon";
 import { Bounds2, Vector2 } from "scenerystack/dot";
 import { ModelViewTransform2 } from "scenerystack/phetcommon";
-import { Node } from "scenerystack/scenery";
+import { Node, VoicingNode } from "scenerystack/scenery";
 import { describe, expect, it } from "vitest";
 import { StringManager } from "../src/i18n/StringManager.js";
 import { MazeGameDescriber } from "../src/maze-game/a11y/MazeGameDescriber.js";
@@ -48,7 +48,7 @@ function installSimStub(): void {
 installSimStub();
 
 const sharedModel = new MazeGameModel();
-const descriptionAlertNode = new Node();
+const descriptionAlertNode = new VoicingNode();
 
 // ArenaNode is built against a model and preference that outlive it, like the ScreenView's.
 const arenaTraceEnabledProperty = new BooleanProperty(true);

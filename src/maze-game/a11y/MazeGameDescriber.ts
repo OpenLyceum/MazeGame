@@ -2,14 +2,12 @@
  * MazeGameDescriber.ts
  *
  * Announces dynamic game events (collisions, win, level/mode changes) through
- * the display's description utterance queue via addAccessibleResponse, and
- * through voicingUtteranceQueue when Voicing is enabled. Provides haptic
+ * PDOM alerts and Voicing context responses. Provides haptic
  * feedback on wall collisions when the Web Vibration API is available.
  */
 
 import { Disposable, PatternStringProperty, type TReadOnlyProperty } from "scenerystack/axon";
-import type { Node } from "scenerystack/scenery";
-import { voicingUtteranceQueue } from "scenerystack/scenery";
+import { Voicing, type VoicingNode } from "scenerystack/scenery";
 import { Utterance } from "scenerystack/utterance-queue";
 import { StringManager } from "../../i18n/StringManager.js";
 import MazeGameConstants from "../../MazeGameConstants.js";
@@ -22,23 +20,15 @@ const vibrateOnCollision = (): void => {
   }
 };
 
-const announceToVoicing = (alert: TReadOnlyProperty<string> | Utterance): void => {
-  voicingUtteranceQueue.addToBack(alert instanceof Utterance ? alert : new Utterance({ alert }));
-};
-
 export class MazeGameDescriber extends Disposable {
-  private readonly derivedProperties: Array<{ dispose(): void }> = [];
-  private readonly levelChangedUtterance: Utterance;
-  private readonly controlModeChangedUtterance: Utterance;
-
-  public constructor(model: MazeGameModel, descriptionAlertNode: Node) {
+  public constructor(model: MazeGameModel, descriptionAlertNode: VoicingNode) {
     super();
 
     const a11yStrings = StringManager.getInstance().getMazeGameA11yStrings();
 
     const levelNameStringProperty = createLevelNameStringProperty(model);
     const controlModeNameStringProperty = createControlModeNameStringProperty(model);
-    this.derivedProperties.push(levelNameStringProperty, controlModeNameStringProperty);
+    this.addDisposable(levelNameStringProperty, controlModeNameStringProperty);
 
     const levelChangedAlertProperty = new PatternStringProperty(a11yStrings.levelChangedPatternStringProperty, {
       level: levelNameStringProperty,
@@ -47,16 +37,28 @@ export class MazeGameDescriber extends Disposable {
       a11yStrings.controlModeChangedPatternStringProperty,
       { mode: controlModeNameStringProperty },
     );
-    this.derivedProperties.push(levelChangedAlertProperty, controlModeChangedAlertProperty);
+    this.addDisposable(levelChangedAlertProperty, controlModeChangedAlertProperty);
 
-    this.levelChangedUtterance = new Utterance({ alert: levelChangedAlertProperty });
-    this.controlModeChangedUtterance = new Utterance({ alert: controlModeChangedAlertProperty });
+    const createAnnouncement = (contextResponse: TReadOnlyProperty<string>): (() => void) => {
+      // Voicing overwrites its utterance's alert with the filtered response. Keep the PDOM alert independent.
+      const descriptionUtterance = new Utterance({ alert: contextResponse });
+      const utterance = new Utterance();
+      Voicing.registerUtteranceToVoicingNode(utterance, descriptionAlertNode);
+      this.addDisposable(descriptionUtterance, utterance);
+
+      return (): void => {
+        descriptionAlertNode.addAccessibleResponse(descriptionUtterance);
+        descriptionAlertNode.voicingSpeakContextResponse({ contextResponse, utterance });
+      };
+    };
+
+    const announceCollision = createAnnouncement(a11yStrings.collisionAlertStringProperty);
+    const announceLevelComplete = createAnnouncement(a11yStrings.levelCompleteAlertStringProperty);
 
     model.collisionsProperty.link(
       (count, oldCount): void => {
         if (oldCount !== null && count > oldCount) {
-          descriptionAlertNode.addAccessibleResponse(a11yStrings.collisionAlertStringProperty);
-          announceToVoicing(a11yStrings.collisionAlertStringProperty);
+          announceCollision();
           vibrateOnCollision();
         }
       },
@@ -66,36 +68,13 @@ export class MazeGameDescriber extends Disposable {
     model.wonProperty.link(
       (won): void => {
         if (won) {
-          descriptionAlertNode.addAccessibleResponse(a11yStrings.levelCompleteAlertStringProperty);
-          announceToVoicing(a11yStrings.levelCompleteAlertStringProperty);
+          announceLevelComplete();
         }
       },
       { disposer: this },
     );
 
-    model.levelNameProperty.lazyLink(
-      (): void => {
-        descriptionAlertNode.addAccessibleResponse(this.levelChangedUtterance);
-        announceToVoicing(this.levelChangedUtterance);
-      },
-      { disposer: this },
-    );
-
-    model.controlModeProperty.lazyLink(
-      (): void => {
-        descriptionAlertNode.addAccessibleResponse(this.controlModeChangedUtterance);
-        announceToVoicing(this.controlModeChangedUtterance);
-      },
-      { disposer: this },
-    );
-  }
-
-  public override dispose(): void {
-    for (const derivedProperty of this.derivedProperties) {
-      derivedProperty.dispose();
-    }
-    this.levelChangedUtterance.dispose();
-    this.controlModeChangedUtterance.dispose();
-    super.dispose();
+    model.levelNameProperty.lazyLink(createAnnouncement(levelChangedAlertProperty), { disposer: this });
+    model.controlModeProperty.lazyLink(createAnnouncement(controlModeChangedAlertProperty), { disposer: this });
   }
 }

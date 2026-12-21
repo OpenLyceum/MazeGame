@@ -58,6 +58,7 @@
       "levelComplete": "But atteint sans collision",
       "collisionAlert": "Collision avec un mur",
       "levelCompleteAlert": "But atteint sans collision",
+      "levelResetAlert": "Niveau réinitialisé.",
       "levelChangedPattern": "Niveau actuel, {{level}}",
       "controlModeChangedPattern": "Mode de contrôle, {{mode}}",
       "levelSelectorHelp": "Choisissez un niveau de labyrinthe. Réinitialise la partie en cours.",

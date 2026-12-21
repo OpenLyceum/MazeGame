@@ -15,7 +15,17 @@ import { Bounds2, clamp, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { optionize } from "scenerystack/phet-core";
 import type { OneKeyStroke, ProfileColorProperty } from "scenerystack/scenery";
-import { Circle, DragListener, KeyboardListener, Node, Rectangle, Text, VBox, VoicingNode } from "scenerystack/scenery";
+import {
+  Circle,
+  DragListener,
+  KeyboardListener,
+  Node,
+  Rectangle,
+  Text,
+  VBox,
+  Voicing,
+  VoicingNode,
+} from "scenerystack/scenery";
 import { ArrowNode, PhetFont } from "scenerystack/scenery-phet";
 import { Panel, type PanelOptions, RectangularRadioButtonGroup } from "scenerystack/sun";
 import { Tandem } from "scenerystack/tandem";
@@ -171,9 +181,9 @@ export class ControlPanel extends Panel {
 
     const pad = new VoicingNode({
       children: [padBackground, padLayer],
+      accessibleNameBehavior: Voicing.BASIC_ACCESSIBLE_NAME_BEHAVIOR,
       accessibleName: a11yStrings.controlPadStringProperty,
       accessibleHelpText: controlPadHelpTextProperty,
-      voicingNameResponse: a11yStrings.controlPadStringProperty,
       voicingHintResponse: controlPadHelpTextProperty,
       focusable: true,
       tagName: "div",

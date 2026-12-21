@@ -76,6 +76,7 @@ export class LevelSelector extends Panel {
       [LevelKey.CERTAIN_DEATH]: strings.certainDeathStringProperty,
     };
 
+    const levelSelectorHelp = StringManager.getInstance().getMazeGameA11yStrings().levelSelectorHelpStringProperty;
     const radioGroup = new AquaRadioButtonGroup<LevelKey>(
       levelNameBridgeProperty,
       LEVEL_KEYS.map((key) => ({
@@ -92,8 +93,9 @@ export class LevelSelector extends Panel {
           deselectedColor: MazeGameColors.levelButtonUnselectedColorProperty,
           centerColor: MazeGameColors.foregroundColorProperty,
         },
-        accessibleHelpText: StringManager.getInstance().getMazeGameA11yStrings().levelSelectorHelpStringProperty,
-        voicingHintResponse: StringManager.getInstance().getMazeGameA11yStrings().levelSelectorHelpStringProperty,
+        accessibleName: strings.titleStringProperty,
+        accessibleHelpText: levelSelectorHelp,
+        voicingHintResponse: levelSelectorHelp,
         tandem,
       },
     );
@@ -110,9 +112,6 @@ export class LevelSelector extends Panel {
     });
 
     super(content, panelOptions);
-    radioGroup.accessibleName = strings.titleStringProperty;
-    radioGroup.accessibleHelpText =
-      StringManager.getInstance().getMazeGameA11yStrings().levelSelectorHelpStringProperty;
 
     this.contentRef = content;
     this.levelNameBridgeProperty = levelNameBridgeProperty;

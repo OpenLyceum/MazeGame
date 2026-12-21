@@ -49,6 +49,11 @@ current-details) via `setScreenSummaryContent`, and orders the PDOM via
 `pdomPlayAreaNode`/`pdomControlAreaNode`. A11y strings live under the top-level `a11y` key in
 each locale JSON, nested per screen as `a11y.mazeGame` (via `StringManager.getMazeGameA11yStrings()`; `getA11yStrings()` returns the whole tree).
 
+Maze Game opts into Voicing. `MazeGameDescriber` uses the screen’s `ArenaNode` to announce
+collisions, wins, level changes and mode changes as context responses alongside PDOM alerts.
+The particle speaks control help as a hint. Never use `voicingUtteranceQueue` directly because
+it bypasses the user’s response preferences and node visibility checks.
+
 ## Compliance carve-outs
 
 - `test:query-params`: headless Playwright smoke tests for the sim's query parameters (`scripts/check-query-params.ts`).
@@ -64,6 +69,7 @@ each locale JSON, nested per screen as `a11y.mazeGame` (via `StringManager.getMa
 
 Actual specs:
 
+- `tests/maze-game/a11y/Voicing.test.ts`
 - `tests/maze-game/model/Level.test.ts`
 - `tests/maze-game/model/MazeGameModel.test.ts`
 - `tests/memory-leak.test.ts`

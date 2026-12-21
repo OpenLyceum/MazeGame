@@ -58,6 +58,7 @@
       "levelComplete": "Meta alcanzada con cero colisiones",
       "collisionAlert": "Colisión con la pared",
       "levelCompleteAlert": "Meta alcanzada con cero colisiones",
+      "levelResetAlert": "Se ha reiniciado el nivel.",
       "levelChangedPattern": "Jugando ahora {{level}}",
       "controlModeChangedPattern": "Modo de control, {{mode}}",
       "levelSelectorHelp": "Elige un nivel del laberinto. Reinicia el juego actual.",

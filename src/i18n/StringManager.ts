@@ -127,6 +127,7 @@ export type MazeGameA11yStrings = {
   readonly levelCompleteStringProperty: TReadOnlyProperty<string>;
   readonly collisionAlertStringProperty: TReadOnlyProperty<string>;
   readonly levelCompleteAlertStringProperty: TReadOnlyProperty<string>;
+  readonly levelResetAlertStringProperty: TReadOnlyProperty<string>;
   readonly levelChangedPatternStringProperty: TReadOnlyProperty<string>;
   readonly controlModeChangedPatternStringProperty: TReadOnlyProperty<string>;
   readonly levelSelectorHelpStringProperty: TReadOnlyProperty<string>;

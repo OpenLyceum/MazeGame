@@ -16,19 +16,18 @@ import {
   Circle,
   type Color,
   FireListener,
-  isVoicing,
   LinearGradient,
   Node,
   Path,
   Rectangle,
   Text,
-  voicingUtteranceQueue,
+  Voicing,
+  VoicingNode,
 } from "scenerystack/scenery";
 import { ArrowNode, PhetFont } from "scenerystack/scenery-phet";
 import { Panel } from "scenerystack/sun";
 import { Tandem } from "scenerystack/tandem";
 import { Animation, Easing } from "scenerystack/twixt";
-import { Utterance } from "scenerystack/utterance-queue";
 import MazeGameLayoutConstants from "../../common/MazeGameLayoutConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import MazeGameColors, { TRANSPARENT_COLOR } from "../../MazeGameColors.js";
@@ -47,7 +46,7 @@ import {
   type ParticleVisualNodes,
 } from "./ArenaPaints.js";
 
-export class ArenaNode extends Node {
+export class ArenaNode extends VoicingNode {
   private readonly particleTraceEnabledProperty: BooleanProperty;
   private readonly floorRect: Rectangle;
   private readonly winRing: Circle;
@@ -199,12 +198,7 @@ export class ArenaNode extends Node {
     }, MazeGameConstants.PARTICLE_HELP_VISIBLE_DURATION_MS);
 
     this.particleVisual.root.addAccessibleHelpResponse(this.particleControlHelpTextProperty);
-    voicingUtteranceQueue.addToBack(new Utterance({ alert: this.particleControlHelpTextProperty }));
-    if (isVoicing(this.particleVisual.root)) {
-      this.particleVisual.root.voicingSpeakContextResponse({
-        contextResponse: this.particleControlHelpTextProperty,
-      });
-    }
+    this.particleVisual.root.voicingSpeakHintResponse({ hintResponse: this.particleControlHelpTextProperty });
   };
 
   private readonly clearTrace = (): void => {
@@ -307,7 +301,7 @@ export class ArenaNode extends Node {
     viewBounds: Bounds2,
     particleTraceEnabledProperty: BooleanProperty,
   ) {
-    super();
+    super({ interactiveHighlightEnabled: false });
     this.particleTraceEnabledProperty = particleTraceEnabledProperty;
     this.modelRef = model;
 
@@ -416,10 +410,10 @@ export class ArenaNode extends Node {
     this.addChild(this.tracePath);
 
     this.particleVisual = createParticleVisual(1);
+    this.particleVisual.root.accessibleNameBehavior = Voicing.BASIC_ACCESSIBLE_NAME_BEHAVIOR;
     this.particleVisual.root.accessibleName = a11yStrings.particleStringProperty;
     this.particleVisual.root.focusable = true;
     this.particleVisual.root.tagName = "div";
-    this.particleVisual.root.voicingNameResponse = a11yStrings.particleStringProperty;
 
     this.particleControlHelpTextProperty = createModeDependentHelpTextProperty(
       model.controlModeProperty,

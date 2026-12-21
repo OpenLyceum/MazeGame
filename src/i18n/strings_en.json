@@ -58,6 +58,7 @@
       "levelComplete": "Goal reached with zero collisions",
       "collisionAlert": "Collision with wall",
       "levelCompleteAlert": "Goal reached with zero collisions",
+      "levelResetAlert": "Level restarted.",
       "levelChangedPattern": "Now playing {{level}}",
       "controlModeChangedPattern": "Control mode, {{mode}}",
       "levelSelectorHelp": "Choose a maze level. Resets the current game.",

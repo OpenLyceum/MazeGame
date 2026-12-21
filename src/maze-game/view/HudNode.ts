@@ -104,6 +104,7 @@ export class HudNode extends Panel {
         model.resetLevel();
       },
       accessibleName: strings.resetLevelStringProperty,
+      accessibleContextResponse: a11yStrings.levelResetAlertStringProperty,
     });
 
     const nextLevelButton = new StepForwardButton({
