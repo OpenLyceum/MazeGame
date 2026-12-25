@@ -21,16 +21,16 @@
   },
   "hud": {
     "collisionMultiplier": "×",
-    "won": "But!",
+    "won": "But !",
     "resetLevel": "Réinitialiser",
-    "collisionWarning": "Collision !",
+    "collisionWarning": "Collision ! Recommencez le niveau.",
     "nextLevel": "Niveau suivant",
     "resetAll": "Tout réinitialiser"
   },
   "info": {
     "title": "Informations sur le jeu",
-    "introduction": "Dirigez la particule rouge vers la case d'arrivée. Choisissez Position, Vitesse ou Accélération et utilisez le panneau de contrôle ou les flèches / Z, Q, S, D. Atteignez le but avec <b>zéro collision</b> pour gagner.",
-    "practiceDescription": "<b>Entraînement :</b> Arène ouverte sans murs. Apprenez les contrôles.",
+    "introduction": "Dirigez la particule rouge vers la case d'arrivée. Choisissez Position, Vitesse ou Accélération et utilisez le panneau de contrôle ou les flèches / W, A, S, D. Atteignez le but avec <b>zéro collision</b> pour gagner.",
+    "practiceDescription": "<b>Entraînement :</b> Arène ouverte sans murs intérieurs, mais toucher le bord compte comme une collision. Apprenez les contrôles.",
     "level1Description": "<b>Niveau 1 :</b> Un labyrinthe simple avec quelques murs.",
     "level2Description": "<b>Niveau 2 :</b> Un labyrinthe sinueux entouré de murs.",
     "certainDeathDescription": "<b>Mort Certaine :</b> Un labyrinthe difficile. Bonne chance !"
@@ -39,15 +39,16 @@
     "particle": "Particule",
     "controlParticle": "Contrôler la particule",
     "controlParticleDescription": "Touches fléchées ou W, A, S, D. En mode Position, déplace la particule. En mode Vitesse, définit la vitesse. En mode Accélération, définit l'accélération.",
-    "stopMotion": "Arrêter le mouvement",
-    "stopMotionDescription": "En mode Vitesse ou Accélération, remet la vitesse ou l'accélération à zéro."
+    "stopMotion": "Mettre la vitesse ou l'accélération à zéro",
+    "stopMotionDescription": "En mode Vitesse ou Accélération, remet la vitesse ou l'accélération à zéro. Avec une accélération nulle, la particule garde sa vitesse."
   },
   "a11y": {
     "mazeGame": {
+      "controlModeGroup": "Mode de contrôle",
       "controlPad": "Panneau de contrôle",
       "controlPadHelpPosition": "Faites glisser le bouton ou utilisez les flèches pour régler la position.",
       "controlPadHelpVelocity": "Faites glisser le bouton ou utilisez les flèches pour régler la vitesse. Espace pour arrêter.",
-      "controlPadHelpAcceleration": "Faites glisser le bouton ou utilisez les flèches pour régler l'accélération. Espace pour arrêter.",
+      "controlPadHelpAcceleration": "Faites glisser le bouton ou utilisez les flèches pour régler l'accélération. Espace pour mettre l'accélération à zéro. La particule garde sa vitesse.",
       "particle": "Particule",
       "particleHelpPosition": "Mode Position. Utilisez le panneau de contrôle ou les flèches.",
       "particleHelpVelocity": "Mode Vitesse. Utilisez le panneau de contrôle ou les flèches.",
@@ -64,14 +65,22 @@
       "levelSelectorHelp": "Choisissez un niveau de labyrinthe. Réinitialise la partie en cours.",
       "positionModeHelp": "Définit directement la position de la particule.",
       "velocityModeHelp": "Définit la vitesse de la particule. Espace pour arrêter le mouvement.",
-      "accelerationModeHelp": "Définit l'accélération de la particule. Espace pour arrêter le mouvement.",
+      "accelerationModeHelp": "Définit l'accélération de la particule. Espace pour mettre l'accélération à zéro. La particule garde sa vitesse.",
       "screenSummary": {
         "playArea": "Dirigez la particule rouge dans le labyrinthe jusqu'à la case d'arrivée. Atteignez le but sans aucune collision pour gagner.",
         "controlArea": "Choisissez Position, Vitesse ou Accélération. Utilisez le panneau de contrôle ou les flèches. Choisissez un niveau et suivez le temps et les collisions.",
-        "interactionHint": "Les flèches ou W, A, S, D contrôlent la particule. Espace arrête le mouvement en mode Vitesse ou Accélération.",
+        "interactionHint": "Les flèches ou W, A, S, D contrôlent la particule. Espace met la vitesse à zéro en mode Vitesse, ou l'accélération à zéro en mode Accélération.",
         "currentLevelPattern": "Niveau actuel, {{level}}",
         "currentModePattern": "Mode de contrôle, {{mode}}",
         "collisionCountPattern": "Collisions avec un mur, {{value}}",
+        "positionPattern": "Position de la particule, x {{x}} mètres, y {{y}} mètres, mesurée depuis le centre, y augmentant vers le bas",
+        "velocityPattern": "Vitesse de la particule, x {{x}} mètres par seconde, y {{y}} mètres par seconde",
+        "goalPattern": "But, {{horizontal}} et {{vertical}} par rapport à la particule",
+        "leftPattern": "{{distance}} mètres à gauche",
+        "rightPattern": "{{distance}} mètres à droite",
+        "upPattern": "{{distance}} mètres vers le haut",
+        "downPattern": "{{distance}} mètres vers le bas",
+        "freeSpacePattern": "Distance libre avant un mur, {{left}}, {{right}}, {{up}}, {{down}}",
         "wonStatus": "Niveau terminé"
       }
     }

@@ -8,6 +8,7 @@
 
 import { assert } from "scenerystack/assert";
 import { BooleanProperty, DerivedProperty, NumberProperty, Property, type ReadOnlyProperty } from "scenerystack/axon";
+import { Vector2 } from "scenerystack/dot";
 import type { TModel } from "scenerystack/joist";
 import MazeGameConstants from "../../MazeGameConstants.js";
 import { ControlMode } from "./ControlMode.js";
@@ -54,9 +55,18 @@ export class MazeGameModel implements TModel {
     return this.gameGenerationPropertyImpl;
   }
 
-  // Track previous colliding state so we only increment the counter on
-  // false → true transitions (i.e. each fresh contact counts as one collision).
-  private previousColliding = false;
+  // True from a wall contact until the particle has opened COLLISION_RELEASE_GAP
+  // from every wall, so pushing repeatedly on one wall counts as one collision.
+  private inContact = false;
+
+  // Set when a wall is newly touched; counted (once) by the next step.
+  private hasNewContact = false;
+
+  // Most recent wall-free position, used to free a particle left inside a wall.
+  private lastFreePosition = new Vector2(0, 0);
+
+  // While paused (a modal dialog is open), step() does nothing.
+  private isPaused = false;
 
   // Once an attempt starts, returning to the start tile must not stop its clock.
   private hasStarted = false;
@@ -72,7 +82,24 @@ export class MazeGameModel implements TModel {
     this.resetGameState();
   };
 
+  // Position mode sets the particle directly, possibly several times per step, so
+  // check the whole path of every move rather than the position at each step.
+  private readonly sweepPositionModeMove = (position: Vector2, oldPosition: Vector2): void => {
+    if (this.controlModePropertyImpl.value !== ControlMode.POSITION) {
+      return;
+    }
+    const samples = Math.max(1, Math.ceil(position.distance(oldPosition) / MazeGameConstants.POSITION_SWEEP_SPACING));
+    for (let i = 1; i <= samples; i++) {
+      const point = oldPosition.blend(position, i / samples);
+      this.updateContact(point, this.isTouchingWall(point));
+    }
+  };
+
   private readonly resetKinematicsOnModeChange = (mode: ControlMode): void => {
+    // Only Position mode lets the particle rest inside a wall, where the other modes could not move it.
+    if (mode !== ControlMode.POSITION && this.isTouchingWall(this.particle.position)) {
+      this.particle.setPositionXY(this.lastFreePosition.x, this.lastFreePosition.y);
+    }
     if (mode === ControlMode.POSITION) {
       this.particle.setVelocityXY(0, 0);
       this.particle.setAccelerationXY(0, 0);
@@ -95,6 +122,8 @@ export class MazeGameModel implements TModel {
     // (mirrors the original UX: switching modes zeroes the unused vectors).
     this.controlModePropertyImpl.lazyLink(this.resetKinematicsOnModeChange);
 
+    this.particle.positionProperty.lazyLink(this.sweepPositionModeMove);
+
     // Place the particle at the start tile of the initial level.
     this.placeParticleAtStart();
   }
@@ -102,6 +131,7 @@ export class MazeGameModel implements TModel {
   public dispose(): void {
     this.levelNamePropertyImpl.unlink(this.resetOnLevelChange);
     this.controlModePropertyImpl.unlink(this.resetKinematicsOnModeChange);
+    this.particle.positionProperty.unlink(this.sweepPositionModeMove);
     this.isLastLevelProperty.dispose();
     this.levelProperty.dispose();
     this.levelNamePropertyImpl.dispose();
@@ -114,7 +144,7 @@ export class MazeGameModel implements TModel {
   }
 
   public step(dt: number): void {
-    if (this.wonPropertyImpl.value) {
+    if (this.wonPropertyImpl.value || this.isPaused) {
       return;
     }
     const fixed = MazeGameConstants.FIXED_DT;
@@ -122,6 +152,33 @@ export class MazeGameModel implements TModel {
     while (this.timeAccumulator >= fixed && !this.wonPropertyImpl.value) {
       this.timeAccumulator -= fixed;
       this.stepInternal(fixed);
+    }
+  }
+
+  /** Freeze or resume the attempt, for example while a modal dialog covers the maze. */
+  public setPaused(paused: boolean): void {
+    this.isPaused = paused;
+  }
+
+  private isTouchingWall(position: Vector2, gap = 0): boolean {
+    return this.levelProperty.value.collidesWithTileTypeAt(
+      TileType.WALL,
+      position.x,
+      position.y,
+      this.particle.radius + gap,
+    );
+  }
+
+  /** Update the contact state for a particle at `position`, noting any new contact for the next step to count. */
+  private updateContact(position: Vector2, touching: boolean): void {
+    if (touching) {
+      this.hasNewContact ||= !this.inContact;
+      this.inContact = true;
+      return;
+    }
+    this.lastFreePosition = position;
+    if (this.inContact && !this.isTouchingWall(position, MazeGameConstants.COLLISION_RELEASE_GAP)) {
+      this.inContact = false;
     }
   }
 
@@ -138,7 +195,7 @@ export class MazeGameModel implements TModel {
     const wasCollidingBefore =
       mode !== ControlMode.POSITION && level.collidesWithTileTypeAt(TileType.WALL, oldX, oldY, radius);
 
-    // Do not integrate while already overlapping a wall (prevents tunneling).
+    // Do not integrate from inside a wall; the push-back below returns to the last free position.
     if (!wasCollidingBefore) {
       if (mode === ControlMode.VELOCITY) {
         const v = particle.velocity;
@@ -170,7 +227,7 @@ export class MazeGameModel implements TModel {
 
       if (collidingAfterIntegration) {
         if (wasCollidingBefore) {
-          particle.setPositionXY(oldX, oldY);
+          particle.setPositionXY(this.lastFreePosition.x, this.lastFreePosition.y);
         } else {
           const safe = level.findLastNonCollidingPoint(
             TileType.WALL,
@@ -199,10 +256,15 @@ export class MazeGameModel implements TModel {
         : level.collidesWithTileTypeAt(TileType.WALL, particle.position.x, particle.position.y, radius);
 
     particle.setColliding(colliding);
-    if (colliding && !this.previousColliding) {
+    if (mode !== ControlMode.POSITION) {
+      this.updateContact(particle.position, colliding);
+      // Push-back has already left the particle clear of the wall.
+      this.lastFreePosition = particle.position;
+    }
+    if (this.hasNewContact) {
+      this.hasNewContact = false;
       this.collisionsPropertyImpl.value += 1;
     }
-    this.previousColliding = colliding;
 
     // Win check: touching finish with zero collisions.
     if (
@@ -281,7 +343,6 @@ export class MazeGameModel implements TModel {
     this.timePropertyImpl.reset();
     this.collisionsPropertyImpl.reset();
     this.wonPropertyImpl.reset();
-    this.previousColliding = false;
     this.hasStarted = false;
     this.timeAccumulator = 0;
     this.particle.reset();
@@ -296,6 +357,10 @@ export class MazeGameModel implements TModel {
     this.cachedStartCenter = center;
     this.particle.setPositionXY(center.x, center.y);
     this.particle.setColliding(false);
+    // After the move above, which must not count as a move by the player.
+    this.lastFreePosition = this.particle.position;
+    this.inContact = false;
+    this.hasNewContact = false;
     assert?.(
       !level.collidesWithTileTypeAt(TileType.WALL, center.x, center.y, this.particle.radius),
       "start position must not overlap a wall",

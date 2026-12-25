@@ -56,6 +56,12 @@ const MazeGameColors = {
     projector: "#fbc02d",
   }),
 
+  // "Goal!" label, drawn over the floor.
+  goalTextColorProperty: new ProfileColorProperty(MazeGameNamespace, "goalText", {
+    default: "#ffeb3b",
+    projector: "#7a4f00",
+  }),
+
   // The player particle.
   particleColorProperty: new ProfileColorProperty(MazeGameNamespace, "particle", {
     default: "#e53935",
@@ -134,13 +140,13 @@ const MazeGameColors = {
 
   // Drag-pad surface inside the control panel.
   padFillProperty: new ProfileColorProperty(MazeGameNamespace, "padFill", {
-    default: "rgba(255,255,255,0.5)",
+    default: "rgba(0,0,0,0.5)",
     projector: "rgba(255,255,255,0.85)",
   }),
 
   // Control-pad knob outline.
   knobStrokeProperty: new ProfileColorProperty(MazeGameNamespace, "knobStroke", {
-    default: "rgba(0,0,0,0.4)",
+    default: "rgba(255,255,255,0.7)",
     projector: "rgba(0,0,0,0.35)",
   }),
 

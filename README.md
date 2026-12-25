@@ -11,7 +11,7 @@ Drive a particle through tile-based mazes using position, velocity, or accelerat
 
 - Four levels from Practice through Certain Death
 - Position, Velocity, and Acceleration control modes with drag and keyboard input
-- English and French UI, projector color profile, and sound/sonification
+- English, French, and Spanish UI, projector color profile, and sound/sonification
 - Interactive description, screen summary, dynamic alerts, and keyboard help
 - Optional particle trace preference and PWA installability
 - Vitest unit tests and Playwright query-parameter smoke tests

@@ -4,7 +4,9 @@
  * A control panel with three tabs (Position / Velocity / Acceleration) and a
  * square drag-pad. Dragging anywhere inside the pad updates whichever
  * kinematic Property the active mode targets, and the arrow visualizes the
- * current state of that Property when the user isn't dragging.
+ * current state of that Property when the user isn't dragging. In Velocity and
+ * Acceleration modes the knob jumps to the pointer. In Position mode it keeps
+ * its offset from the pointer, so that a press never throws the particle.
  *
  * Mirrors the pixi MazeGame ParticleControlView; structurally inspired by the
  * LadyBug RemoteControlPanel.
@@ -14,7 +16,7 @@ import { Multilink, Property } from "scenerystack/axon";
 import { Bounds2, clamp, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { optionize } from "scenerystack/phet-core";
-import type { OneKeyStroke, ProfileColorProperty } from "scenerystack/scenery";
+import type { OneKeyStroke, ProfileColorProperty, SceneryEvent } from "scenerystack/scenery";
 import {
   Circle,
   DragListener,
@@ -34,7 +36,7 @@ import { StringManager } from "../../i18n/StringManager.js";
 import MazeGameColors from "../../MazeGameColors.js";
 import MazeGameConstants from "../../MazeGameConstants.js";
 import { createModeDependentHelpTextProperty } from "../a11y/createA11yDerivedProperties.js";
-import { applyMazeGameKeyboardInput } from "../keyboard/applyMazeGameKeyboardInput.js";
+import { createMazeGameKeyboardFire } from "../keyboard/applyMazeGameKeyboardInput.js";
 import MazeGameHotkeyData from "../keyboard/MazeGameHotkeyData.js";
 import { ControlMode } from "../model/ControlMode.js";
 import type { MazeGameModel } from "../model/MazeGameModel.js";
@@ -57,7 +59,7 @@ type ControlPanelOptions = ControlPanelSelfOptions & PanelOptions;
 export class ControlPanel extends Panel {
   private readonly contentRef: VBox;
   private readonly padRef: VoicingNode;
-  private readonly padLayerRef: Node;
+  private readonly padSurfaceRef: Node;
   private readonly padDragListener: DragListener;
   private readonly padKeyboardListener: KeyboardListener<OneKeyStroke[]>;
   private readonly reflectMultilink: ReturnType<typeof Multilink.multilink>;
@@ -85,7 +87,7 @@ export class ControlPanel extends Panel {
         cornerRadius: MazeGameConstants.PANEL_CORNER_RADIUS,
         xMargin: MazeGameConstants.PANEL_X_MARGIN,
         yMargin: MazeGameConstants.PANEL_Y_MARGIN,
-        accessibleName: strings.titleStringProperty,
+        accessibleHeading: strings.titleStringProperty,
       },
       providedOptions,
     );
@@ -148,12 +150,14 @@ export class ControlPanel extends Panel {
       {
         orientation: "horizontal",
         spacing: MazeGameLayoutConstants.CONTROL_PANEL_TAB_SPACING,
+        accessibleName: a11yStrings.controlModeGroupStringProperty,
         tandem,
         radioButtonOptions: { baseColor: MazeGameColors.tabButtonFillProperty },
       },
     );
     const padBackground = new Rectangle(-HALF, -HALF, AREA, AREA, {
       fill: MazeGameColors.padFillProperty,
+      stroke: MazeGameColors.panelStrokeProperty,
       cornerRadius: MazeGameLayoutConstants.CONTROL_PANEL_PAD_CORNER_RADIUS,
     });
     const arrow = new ArrowNode(0, 0, 0, 0, {
@@ -163,12 +167,14 @@ export class ControlPanel extends Panel {
       stroke: null,
     });
     const knob = new Circle(MazeGameLayoutConstants.CONTROL_PANEL_KNOB_RADIUS, {
-      cursor: "pointer",
       stroke: MazeGameColors.knobStrokeProperty,
     });
     const padLayer = new Node({
       clipArea: Shape.bounds(new Bounds2(-HALF, -HALF, HALF, HALF)),
       children: [arrow, knob],
+    });
+    const padSurface = new Node({
+      children: [padBackground, padLayer],
       cursor: "pointer",
     });
 
@@ -180,7 +186,7 @@ export class ControlPanel extends Panel {
     );
 
     const pad = new VoicingNode({
-      children: [padBackground, padLayer],
+      children: [padSurface],
       accessibleNameBehavior: Voicing.BASIC_ACCESSIBLE_NAME_BEHAVIOR,
       accessibleName: a11yStrings.controlPadStringProperty,
       accessibleHelpText: controlPadHelpTextProperty,
@@ -188,6 +194,8 @@ export class ControlPanel extends Panel {
       focusable: true,
       tagName: "div",
       ariaRole: "application",
+      // The application role takes no name from its content.
+      ariaLabel: a11yStrings.controlPadStringProperty,
     });
 
     const content = new VBox({
@@ -202,15 +210,13 @@ export class ControlPanel extends Panel {
     this.padKeyboardListener = new KeyboardListener({
       keys: [...MazeGameHotkeyData.KEYBOARD_KEYS],
       fireOnHold: true,
-      fire: (_event: KeyboardEvent | null, keysPressed: string): void => {
-        applyMazeGameKeyboardInput(model, keysPressed);
-      },
+      fire: createMazeGameKeyboardFire(model),
     });
     pad.addInputListener(this.padKeyboardListener);
 
     this.contentRef = content;
     this.padRef = pad;
-    this.padLayerRef = padLayer;
+    this.padSurfaceRef = padSurface;
     this.arrowRef = arrow;
     this.knobRef = knob;
     this.controlModeBridgeProperty = controlModeBridgeProperty;
@@ -234,6 +240,7 @@ export class ControlPanel extends Panel {
     );
 
     let isDragging = false;
+    let grabOffset = Vector2.ZERO;
 
     const setTip = (tip: Vector2): void => {
       arrow.setTailAndTip(0, 0, tip.x, tip.y);
@@ -291,30 +298,38 @@ export class ControlPanel extends Panel {
       setTip(tipFromModel());
     };
 
+    const dragToPointer = (event: SceneryEvent): void => {
+      if (model.wonProperty.value) {
+        return;
+      }
+      const local = padLayer.globalToLocalPoint(event.pointer.point).plus(grabOffset);
+      const tip = new Vector2(clamp(local.x, -HALF, HALF), clamp(local.y, -HALF, HALF));
+      setTip(tip);
+      applyTipToModel(tip);
+    };
+
     // The virtual joystick is pointer-only. Arrows/WASD already drive the particle through
     // MazeGameHotkeyData.MOVE_PARTICLE (a global hotkey documented in the keyboard help), so a
     // RichDragListener here would bind the arrow keys a second time and both handlers would fire.
     this.padDragListener = new DragListener({
-      start: (): void => {
+      start: (event): void => {
         if (model.wonProperty.value) {
           return;
         }
         isDragging = true;
+        grabOffset =
+          model.controlModeProperty.value === ControlMode.POSITION
+            ? knob.center.minus(padLayer.globalToLocalPoint(event.pointer.point))
+            : Vector2.ZERO;
+        // A press alone produces no drag event.
+        dragToPointer(event);
       },
-      drag: (event): void => {
-        if (model.wonProperty.value) {
-          return;
-        }
-        const local = padLayer.globalToLocalPoint(event.pointer.point);
-        const tip = new Vector2(clamp(local.x, -HALF, HALF), clamp(local.y, -HALF, HALF));
-        setTip(tip);
-        applyTipToModel(tip);
-      },
+      drag: dragToPointer,
       end: (): void => {
         isDragging = false;
       },
     });
-    padLayer.addInputListener(this.padDragListener);
+    padSurface.addInputListener(this.padDragListener);
 
     model.controlModeProperty.link(this.recolorForMode, { disposer: this });
 
@@ -329,9 +344,14 @@ export class ControlPanel extends Panel {
     );
   }
 
+  /** Move keyboard focus to the control pad. */
+  public focusPad(): void {
+    this.padRef.focus();
+  }
+
   public override dispose(): void {
     this.reflectMultilink.dispose();
-    this.padLayerRef.removeInputListener(this.padDragListener);
+    this.padSurfaceRef.removeInputListener(this.padDragListener);
     this.padDragListener.dispose();
     this.padRef.removeInputListener(this.padKeyboardListener);
     this.padKeyboardListener.dispose();

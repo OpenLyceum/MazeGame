@@ -23,7 +23,9 @@ has radius 0.375 m. The optional trace is initially off.
 | Velocity | −8 to 8 m/s | Set speed to 4 m/s |
 | Acceleration | −2 to 2 m/s² | Set acceleration magnitude to 1 m/s² |
 
-The square pad sets components independently. At a corner the vector
+In Position mode the knob keeps its offset from the pointer, so pressing the
+pad does not move the particle. In the other modes the knob jumps to the
+pointer. The square pad sets components independently. At a corner the vector
 magnitude exceeds either component limit. The keyboard calculation
 normalizes a combined direction before applying the listed magnitude.
 
@@ -46,6 +48,7 @@ The clock starts on the first step that puts the center more than 0.1 m
 from its starting point, even within the start tile. Returning there does
 not pause the clock. Touching the finish with zero collisions wins and
 freezes the run. After a collision, reset the level for another attempt.
+An open dialog pauses the motion and the clock.
 
 ## Simplifications and assumptions
 
@@ -53,8 +56,11 @@ The game prescribes motion without forces or friction. Wall contact in
 Position mode counts even though the particle can remain inside a wall.
 In Velocity and Acceleration modes, a new overlap stops the particle near
 the last free point and clears the driving vector. There is no bounce.
-A sustained overlap counts once. Tests use positions sampled each step,
-so a sufficiently large jump can skip an intervening tile.
+A contact counts once until the particle opens a gap of 0.05 m from the
+wall, so pushing repeatedly on one wall is one collision. Position mode
+checks the straight path of every move, so a jump across a wall counts as a
+collision. Leaving Position mode inside a wall returns the particle to its
+last free position.
 
 ## References
 

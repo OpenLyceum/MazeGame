@@ -20,6 +20,9 @@ import type { MazeGameModel } from "../model/MazeGameModel.js";
 
 type HudNodeSelfOptions = {
   interruptInput?: () => void;
+
+  /** Moves keyboard focus somewhere useful when Next Level hides itself while focused. */
+  focusAfterNextLevel?: () => void;
 };
 
 type HudNodeOptions = HudNodeSelfOptions & PanelOptions;
@@ -38,18 +41,21 @@ export class HudNode extends Panel {
         interruptInput: (): void => {
           // No-op when HudNode is constructed without a ScreenView interrupt callback.
         },
+        focusAfterNextLevel: (): void => {
+          // No-op when HudNode is constructed without a ScreenView.
+        },
         fill: MazeGameColors.panelFillProperty,
         stroke: MazeGameColors.panelStrokeProperty,
         cornerRadius: MazeGameConstants.PANEL_CORNER_RADIUS,
         xMargin: MazeGameConstants.PANEL_X_MARGIN,
         yMargin: MazeGameConstants.HUD_PANEL_Y_MARGIN,
         align: "left",
-        accessibleName: a11yStrings.hudPanelStringProperty,
+        accessibleHeading: a11yStrings.hudPanelStringProperty,
       },
       providedOptions,
     );
 
-    const interruptInput = options.interruptInput;
+    const { interruptInput, focusAfterNextLevel, ...panelOptions } = options;
 
     const elapsedTimeNode = new ElapsedTimeNode(model.timeProperty, {
       clockIconRadius: MazeGameLayoutConstants.HUD_CLOCK_ICON_RADIUS,
@@ -110,8 +116,12 @@ export class HudNode extends Panel {
     const nextLevelButton = new StepForwardButton({
       baseColor: MazeGameColors.nextLevelButtonColorProperty,
       listener: (): void => {
+        const wasFocused = nextLevelButton.focused;
         interruptInput();
         model.advanceLevel();
+        if (wasFocused) {
+          focusAfterNextLevel();
+        }
       },
       visible: false,
       accessibleName: strings.nextLevelStringProperty,
@@ -128,7 +138,6 @@ export class HudNode extends Panel {
       children: [elapsedTimeNode, collisionsRow, collisionWarning, actionButtons],
     });
 
-    const { interruptInput: _interruptInput, ...panelOptions } = options;
     super(content, panelOptions);
 
     this.contentRef = content;
@@ -143,18 +152,17 @@ export class HudNode extends Panel {
     );
     this.derivedProperties.push(elapsedTimeAccessibleValueProperty);
 
-    const elapsedTimeAccessibleNameProperty = new PatternStringProperty(a11yStrings.timeDisplayPatternStringProperty, {
+    const elapsedTimeParagraphProperty = new PatternStringProperty(a11yStrings.timeDisplayPatternStringProperty, {
       value: elapsedTimeAccessibleValueProperty,
     });
-    this.derivedProperties.push(elapsedTimeAccessibleNameProperty);
-    elapsedTimeNode.accessibleName = elapsedTimeAccessibleNameProperty;
+    this.derivedProperties.push(elapsedTimeParagraphProperty);
+    elapsedTimeNode.accessibleParagraph = elapsedTimeParagraphProperty;
 
-    const collisionsAccessibleNameProperty = new PatternStringProperty(
-      a11yStrings.collisionsDisplayPatternStringProperty,
-      { value: collisionsDisplay.accessibleValueStringProperty },
-    );
-    this.derivedProperties.push(collisionsAccessibleNameProperty);
-    collisionsDisplay.accessibleName = collisionsAccessibleNameProperty;
+    const collisionsParagraphProperty = new PatternStringProperty(a11yStrings.collisionsDisplayPatternStringProperty, {
+      value: collisionsDisplay.accessibleValueStringProperty,
+    });
+    this.derivedProperties.push(collisionsParagraphProperty);
+    collisionsRow.accessibleParagraph = collisionsParagraphProperty;
 
     const collisionWarningVisibleProperty = new DerivedProperty(
       [model.collisionsProperty, model.wonProperty],

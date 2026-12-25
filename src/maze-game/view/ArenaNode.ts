@@ -51,7 +51,9 @@ export class ArenaNode extends VoicingNode {
   private readonly floorRect: Rectangle;
   private readonly winRing: Circle;
   private readonly goalText: Text;
-  private readonly tracePath: Path;
+  private readonly arenaBorder: Rectangle;
+  // The trace is a chain of paths of bounded length, so that extending it redraws only the last one.
+  private readonly traceLayer: Node;
   private readonly particleVisual: ParticleVisualNodes;
   private readonly finishSheen: Rectangle;
   private readonly finishOverlay: Node;
@@ -204,7 +206,9 @@ export class ArenaNode extends VoicingNode {
   private readonly clearTrace = (): void => {
     this.traceModelPoints = [];
     this.currentTraceShape = null;
-    this.tracePath.shape = null;
+    for (const path of this.traceLayer.children) {
+      path.dispose();
+    }
   };
 
   private readonly appendTracePoint = (modelPosition: Vector2): void => {
@@ -212,58 +216,52 @@ export class ArenaNode extends VoicingNode {
     if (last && last.distance(modelPosition) < MazeGameConstants.TRACE_MIN_SEGMENT_MODEL) {
       return;
     }
-    const transform = this.levelLayoutRefs.modelViewTransform;
-    const viewPoint = transform.modelToViewPosition(modelPosition);
-    const isFirst = this.traceModelPoints.length === 0;
     this.traceModelPoints.push(modelPosition.copy());
+    this.drawTracePoint(this.traceModelPoints.length - 1);
+  };
 
-    if (isFirst) {
-      // Start a new shape; don't assign to path yet — need ≥2 points to draw.
-      this.currentTraceShape = new Shape().moveTo(viewPoint.x, viewPoint.y);
-    } else if (this.currentTraceShape) {
-      this.currentTraceShape.lineTo(viewPoint.x, viewPoint.y);
-      // Assign once on the second point; Shape's invalidationEmitter notifies
-      // the Path on every subsequent lineTo so re-assignment is not needed.
-      if (this.traceModelPoints.length === 2) {
-        this.tracePath.shape = this.currentTraceShape;
-      }
+  /** Extend the drawn trace to the stored point at `index`, starting a new path every TRACE_POINTS_PER_PATH points. */
+  private readonly drawTracePoint = (index: number): void => {
+    const from = this.traceModelPoints[index - 1];
+    const to = this.traceModelPoints[index];
+    if (!(from && to)) {
+      return;
+    }
+    const transform = this.levelLayoutRefs.modelViewTransform;
+    const toView = transform.modelToViewPosition(to);
+    if (this.currentTraceShape === null || (index - 1) % MazeGameConstants.TRACE_POINTS_PER_PATH === 0) {
+      const fromView = transform.modelToViewPosition(from);
+      this.currentTraceShape = new Shape().moveTo(fromView.x, fromView.y).lineTo(toView.x, toView.y);
+      this.traceLayer.addChild(
+        new Path(this.currentTraceShape, {
+          stroke: MazeGameColors.particleTraceColorProperty,
+          lineWidth: MazeGameLayoutConstants.ARENA_TRACE_LINE_WIDTH,
+          lineJoin: "round",
+        }),
+      );
+    } else {
+      // Shape's invalidationEmitter notifies the Path.
+      this.currentTraceShape.lineTo(toView.x, toView.y);
     }
   };
 
   /**
-   * Rebuild the trace path from scratch using the stored model points.
+   * Rebuild the trace from scratch using the stored model points.
    * Called from setLayout() when the view transform changes so all points
    * are re-projected. During normal play, appendTracePoint extends the path
    * incrementally (O(1) per point).
    */
   private readonly updateTraceShape = (): void => {
-    if (this.traceModelPoints.length < 2) {
-      this.currentTraceShape = null;
-      this.tracePath.shape = null;
-      return;
+    const points = this.traceModelPoints;
+    this.clearTrace();
+    this.traceModelPoints = points;
+    for (let i = 1; i < points.length; i++) {
+      this.drawTracePoint(i);
     }
-    const transform = this.levelLayoutRefs.modelViewTransform;
-    const shape = new Shape();
-    const first = this.traceModelPoints[0];
-    if (!first) {
-      return;
-    }
-    const firstView = transform.modelToViewPosition(first);
-    shape.moveTo(firstView.x, firstView.y);
-    for (let i = 1; i < this.traceModelPoints.length; i++) {
-      const point = this.traceModelPoints[i];
-      if (!point) {
-        continue;
-      }
-      const viewPoint = transform.modelToViewPosition(point);
-      shape.lineTo(viewPoint.x, viewPoint.y);
-    }
-    this.currentTraceShape = shape;
-    this.tracePath.shape = shape;
   };
 
   private readonly syncTracePreference = (enabled: boolean, oldEnabled: boolean | null): void => {
-    this.tracePath.visible = enabled;
+    this.traceLayer.visible = enabled;
     if (!enabled) {
       this.clearTrace();
       return;
@@ -280,8 +278,9 @@ export class ArenaNode extends VoicingNode {
     }
   };
 
-  private readonly resetTraceAfterGame = (): void => {
+  private readonly restartTrace = (): void => {
     this.clearTrace();
+    this.recordTracePosition(this.modelRef.particle.position);
   };
 
   // Stored so rebuildLevel can access layout nodes created in the constructor.
@@ -315,6 +314,14 @@ export class ArenaNode extends VoicingNode {
 
     const wallsLayer = new Node();
     this.addChild(wallsLayer);
+
+    // The arena edge counts as a wall on every level, including those with no wall tiles along it.
+    this.arenaBorder = new Rectangle(0, 0, 0, 0, {
+      stroke: MazeGameColors.wallColorProperty,
+      lineWidth: MazeGameLayoutConstants.ARENA_BORDER_LINE_WIDTH,
+      pickable: false,
+    });
+    this.addChild(this.arenaBorder);
 
     const startTile = new Rectangle(0, 0, 0, 0, {
       fill: MazeGameColors.startTileColorProperty,
@@ -387,7 +394,7 @@ export class ArenaNode extends VoicingNode {
         size: MazeGameLayoutConstants.ARENA_GOAL_FONT_SIZE,
         weight: MazeGameLayoutConstants.FONT_WEIGHT_BOLD,
       }),
-      fill: MazeGameColors.finishWonColorProperty,
+      fill: MazeGameColors.goalTextColorProperty,
       stroke: MazeGameColors.wallShadowColorProperty,
       lineWidth: MazeGameLayoutConstants.ARENA_WALL_LINE_WIDTH,
       visible: false,
@@ -400,14 +407,8 @@ export class ArenaNode extends VoicingNode {
     this.winRing.visibleProperty = winCelebrationVisibleProperty;
     this.goalText.visibleProperty = winCelebrationVisibleProperty;
 
-    this.tracePath = new Path(null, {
-      stroke: MazeGameColors.particleTraceColorProperty,
-      lineWidth: MazeGameLayoutConstants.ARENA_TRACE_LINE_WIDTH,
-      lineCap: "round",
-      lineJoin: "round",
-      visible: false,
-    });
-    this.addChild(this.tracePath);
+    this.traceLayer = new Node({ visible: false, pickable: false });
+    this.addChild(this.traceLayer);
 
     this.particleVisual = createParticleVisual(1);
     this.particleVisual.root.accessibleNameBehavior = Voicing.BASIC_ACCESSIBLE_NAME_BEHAVIOR;
@@ -461,7 +462,7 @@ export class ArenaNode extends VoicingNode {
     this.particleTraceEnabledProperty.link(this.syncTracePreference, { disposer: this });
     model.particle.positionProperty.link(this.syncParticlePosition, { disposer: this });
     model.particle.positionProperty.link(this.recordTracePosition, { disposer: this });
-    model.gameGenerationProperty.lazyLink(this.resetTraceAfterGame, { disposer: this });
+    model.gameGenerationProperty.lazyLink(this.restartTrace, { disposer: this });
     model.gameGenerationProperty.lazyLink(this.hideParticleHelpCallout, { disposer: this });
 
     const particleInteractiveProperty = new DerivedProperty([model.wonProperty], (won): boolean => !won);
@@ -505,7 +506,6 @@ export class ArenaNode extends VoicingNode {
       (won): void => {
         if (won) {
           this.hideParticleHelpCallout();
-          this.clearTrace();
           this.winRing.setScaleMagnitude(winPulseMinScale);
           this.winRing.opacity = 1;
           this.winRing.center = this.finishCenter;
@@ -594,6 +594,7 @@ export class ArenaNode extends VoicingNode {
   public setLayout(modelViewTransform: ModelViewTransform2, viewBounds: Bounds2): void {
     this.levelLayoutRefs.modelViewTransform = modelViewTransform;
     this.floorRect.rectBounds = viewBounds;
+    this.arenaBorder.rectBounds = viewBounds.dilated(MazeGameLayoutConstants.ARENA_BORDER_LINE_WIDTH / 2);
 
     this.tileSizeView = modelViewTransform.modelToViewDeltaX(MazeGameConstants.TILE_SIZE);
     this.velocityArrowScale =
@@ -620,6 +621,7 @@ export class ArenaNode extends VoicingNode {
     this.winPulseAnimation.dispose();
     // These children link to sim-lifetime string and accessible-name Properties, and
     // Node.dispose() does not dispose children.
+    this.clearTrace();
     this.goalText.dispose();
     this.particleVisual.root.dispose();
     super.dispose();

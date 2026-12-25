@@ -38,7 +38,8 @@ Physics for educators: `doc/model.md`. Architecture: `doc/implementation-notes.m
 ### Stepping & numerics
 
 - **Fixed timestep accumulator** (`FIXED_DT`, `MAX_CATCHUP_STEPS`) integrates motion each slice; mode change clears incompatible kinematic state (e.g. zero velocity when switching to Position).
-- Wall collisions zero velocity and acceleration; collision counter increments only on false→true contact transitions, not sustained overlap.
+- Wall collisions zero velocity and acceleration; a contact lasts until the particle clears the wall by `COLLISION_RELEASE_GAP`, and counts once.
+- Position-mode moves are swept along their path, so set the position through `Particle` and never bypass `positionProperty`.
 - Timer starts when the particle leaves the start tile center (cached at level load).
 
 ## Accessibility
@@ -71,8 +72,11 @@ Actual specs:
 
 - `tests/maze-game/a11y/Voicing.test.ts`
 - `tests/maze-game/model/Level.test.ts`
+- `tests/maze-game/model/Levels.test.ts`
 - `tests/maze-game/model/MazeGameModel.test.ts`
+- `tests/maze-game/view/ArenaNode.test.ts`
 - `tests/memory-leak.test.ts`
+- `tests/browser/gameplay.spec.ts` (Playwright, run with `npx playwright test tests/browser`; not in `npm test`)
 
 Vitest environment: `happy-dom`.
 

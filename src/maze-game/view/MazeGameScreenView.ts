@@ -10,8 +10,8 @@
  *
  * Keyboard input is wired through SceneryStack's KeyboardListener (global
  * scope) so it integrates with the focus / hotkey system instead of bypassing
- * it via window.addEventListener. Key combinations are split so that holding
- * two direction keys produces a diagonal velocity or acceleration.
+ * it via window.addEventListener. Holding two direction keys produces a
+ * diagonal move, velocity or acceleration.
  *
  * Forwards step(dt) to ArenaNode so the win-celebration ring and collision
  * flicker animations advance in sync.
@@ -24,7 +24,7 @@ import type { TReadOnlyProperty } from "scenerystack/axon";
 import { Bounds2, Range, Vector2 } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { ModelViewTransform2 } from "scenerystack/phetcommon";
-import { KeyboardListener } from "scenerystack/scenery";
+import { KeyboardListener, type OneKeyStroke, VBox } from "scenerystack/scenery";
 import { InfoButton, ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import {
@@ -44,7 +44,7 @@ import MazeGameColors from "../../MazeGameColors.js";
 import MazeGameConstants from "../../MazeGameConstants.js";
 import type { MazeGamePreferencesModel } from "../../preferences/MazeGamePreferencesModel.js";
 import { MazeGameDescriber } from "../a11y/MazeGameDescriber.js";
-import { applyMazeGameKeyboardInput } from "../keyboard/applyMazeGameKeyboardInput.js";
+import { createMazeGameKeyboardFire } from "../keyboard/applyMazeGameKeyboardInput.js";
 import MazeGameHotkeyData from "../keyboard/MazeGameHotkeyData.js";
 import type { MazeGameModel } from "../model/MazeGameModel.js";
 import {
@@ -108,12 +108,14 @@ export class MazeGameScreenView extends ScreenView {
   private readonly controlPanel: ControlPanel;
   private readonly levelSelector: LevelSelector;
   private readonly hudNode: HudNode;
+  private readonly rightColumn: VBox;
+  private readonly pauseModel: (paused: boolean) => void;
   private readonly resetAllButton: ResetAllButton;
   private readonly infoButton: InfoButton;
   private readonly infoDialog: MazeGameInfoDialog;
   private readonly screenSummaryContentRef: MazeGameScreenSummaryContent;
   private readonly mazeGameDescriber: MazeGameDescriber;
-  private readonly keyboardListener: ReturnType<typeof KeyboardListener.createGlobal>;
+  private readonly keyboardListener: KeyboardListener<OneKeyStroke[]>;
   private readonly collisionSound: SoundClip;
   private readonly winSound: SoundClip;
   private readonly modeSound: SoundClip;
@@ -136,24 +138,22 @@ export class MazeGameScreenView extends ScreenView {
     this.modeSound.play();
   };
 
+  private readonly alignRightColumn = (): void => {
+    const visibleBounds = this.visibleBoundsProperty.value;
+    this.rightColumn.right = visibleBounds.maxX - MazeGameLayoutConstants.SCREEN_MARGIN;
+    this.rightColumn.top = visibleBounds.minY + MazeGameLayoutConstants.SCREEN_MARGIN;
+  };
+
   private readonly applyLayout = (): void => {
     const visibleBounds = this.visibleBoundsProperty.value;
     const margin = MazeGameLayoutConstants.SCREEN_MARGIN;
-    const rightColumnGap = MazeGameLayoutConstants.RIGHT_COLUMN_GAP;
 
     const { modelViewTransform, arenaBounds } = computeArenaLayout(visibleBounds);
     this.arenaNode.setLayout(modelViewTransform, arenaBounds);
 
     const columnRight = visibleBounds.maxX - margin;
 
-    this.controlPanel.right = columnRight;
-    this.controlPanel.top = visibleBounds.minY + margin;
-
-    this.levelSelector.right = columnRight;
-    this.levelSelector.top = this.controlPanel.bottom + rightColumnGap;
-
-    this.hudNode.right = columnRight;
-    this.hudNode.top = this.levelSelector.bottom + rightColumnGap;
+    this.alignRightColumn();
 
     this.resetAllButton.right = columnRight;
     this.resetAllButton.bottom = visibleBounds.maxY - margin;
@@ -165,6 +165,8 @@ export class MazeGameScreenView extends ScreenView {
   public constructor(model: MazeGameModel, providedOptions: MazeGameScreenViewOptions) {
     const options = optionize<MazeGameScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()({}, providedOptions);
     super(options);
+
+    this.pauseModel = (paused): void => model.setPaused(paused);
 
     const { modelViewTransform, arenaBounds } = computeArenaLayout(this.visibleBoundsProperty.value);
     this.arenaNode = new ArenaNode(
@@ -182,6 +184,12 @@ export class MazeGameScreenView extends ScreenView {
     });
     this.hudNode = new HudNode(model, {
       interruptInput: () => this.interruptSubtreeInput(),
+      focusAfterNextLevel: () => this.controlPanel.focusPad(),
+    });
+    this.rightColumn = new VBox({
+      align: "right",
+      spacing: MazeGameLayoutConstants.RIGHT_COLUMN_GAP,
+      children: [this.controlPanel, this.levelSelector, this.hudNode],
     });
 
     this.resetAllButton = new ResetAllButton({
@@ -210,14 +218,7 @@ export class MazeGameScreenView extends ScreenView {
     this.setScreenSummaryContent(this.screenSummaryContentRef);
     this.mazeGameDescriber = new MazeGameDescriber(model, this.arenaNode);
 
-    this.children = [
-      this.arenaNode,
-      this.controlPanel,
-      this.levelSelector,
-      this.hudNode,
-      this.resetAllButton,
-      this.infoButton,
-    ];
+    this.children = [this.arenaNode, this.rightColumn, this.resetAllButton, this.infoButton];
 
     this.pdomPlayAreaNode.pdomOrder = [this.arenaNode];
     this.pdomControlAreaNode.pdomOrder = [
@@ -229,17 +230,13 @@ export class MazeGameScreenView extends ScreenView {
     ];
 
     this.visibleBoundsProperty.link(this.applyLayout, { disposer: this });
-    this.applyLayout();
+    // Panels change size with the game state and the locale. Moving the column leaves its local bounds alone.
+    this.rightColumn.localBoundsProperty.link(this.alignRightColumn);
 
     this.keyboardListener = KeyboardListener.createGlobal(this, {
       keys: [...MazeGameHotkeyData.KEYBOARD_KEYS],
       fireOnHold: true,
-      fire: (_event: KeyboardEvent | null, keysPressed: string): void => {
-        if (this.infoDialog.isShowingProperty.value) {
-          return;
-        }
-        applyMazeGameKeyboardInput(model, keysPressed);
-      },
+      fire: createMazeGameKeyboardFire(model),
     });
 
     this.collisionSound = new SoundClip(wallContact_mp3, {
@@ -269,6 +266,15 @@ export class MazeGameScreenView extends ScreenView {
     soundManager.addSoundGenerator(this.velocitySonificationSound);
   }
 
+  /**
+   * Joist hides every screen view from the PDOM while a modal dialog is open
+   * (Preferences, Keyboard Shortcuts, Game Information). Pause the attempt for as long.
+   */
+  public override setPDOMVisible(visible: boolean): void {
+    super.setPDOMVisible(visible);
+    this.pauseModel(!visible);
+  }
+
   public override step(dt: number): void {
     this.arenaNode.step(dt);
   }
@@ -290,6 +296,7 @@ export class MazeGameScreenView extends ScreenView {
     this.setScreenSummaryContent(null);
     this.screenSummaryContentRef.dispose();
 
+    this.rightColumn.dispose();
     this.hudNode.dispose();
     this.levelSelector.dispose();
     this.controlPanel.dispose();

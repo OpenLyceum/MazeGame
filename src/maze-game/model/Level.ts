@@ -181,6 +181,40 @@ export class Level {
     return { x: sx, y: sy };
   }
 
+  /**
+   * How far a circle at (x, y) can move along one axis before it touches a wall
+   * or the arena edge. Exactly one of dirX, dirY is ±1 and the other is 0.
+   */
+  public freeDistance(x: number, y: number, radius: number, dirX: -1 | 0 | 1, dirY: -1 | 0 | 1): number {
+    assert?.(Math.abs(dirX) + Math.abs(dirY) === 1, "freeDistance direction must be along one axis");
+    if (this.collidesWithTileTypeAt(TileType.WALL, x, y, radius)) {
+      return 0;
+    }
+    const sign = dirX + dirY;
+    const along = dirX === 0 ? y : x;
+    const across = dirX === 0 ? x : y;
+    const halfLength = ((dirX === 0 ? LEVEL_HEIGHT : LEVEL_WIDTH) * TILE_SIZE) / 2;
+    let distance = halfLength - radius - sign * along;
+
+    for (let row = 0; row < LEVEL_HEIGHT; row++) {
+      for (let col = 0; col < LEVEL_WIDTH; col++) {
+        if (this.data[row]?.[col] !== TileType.WALL) {
+          continue;
+        }
+        const alongMin = dirX === 0 ? this.rowToY(row) : this.colToX(col);
+        const acrossMin = dirX === 0 ? this.colToX(col) : this.rowToY(row);
+        // Gap from the circle's line of travel to the tile, then the reach of the circle at that offset.
+        const offset = Math.max(acrossMin - across, 0, across - (acrossMin + TILE_SIZE));
+        const nearFace = sign > 0 ? alongMin : alongMin + TILE_SIZE;
+        const gap = sign * (nearFace - along);
+        if (offset < radius && gap > 0) {
+          distance = Math.min(distance, gap - Math.sqrt(radius * radius - offset * offset));
+        }
+      }
+    }
+    return Math.max(0, distance);
+  }
+
   private findFirst(type: TileType): GridPosition {
     for (let r = 0; r < this.data.length; r++) {
       const row = this.data[r];

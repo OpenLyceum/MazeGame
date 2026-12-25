@@ -42,6 +42,7 @@ export class MazeGameInfoDialog extends Dialog {
 
     const richTextOptions = {
       font: DESCRIPTION_FONT,
+      lineWrap: MAX_CONTENT_WIDTH,
     };
 
     const intro = new RichText(strings.introductionStringProperty, richTextOptions);
@@ -61,7 +62,6 @@ export class MazeGameInfoDialog extends Dialog {
       align: "left",
       spacing: MazeGameLayoutConstants.INFO_DIALOG_VBOX_SPACING,
       children: [intro, ...levelDescriptions],
-      maxWidth: MAX_CONTENT_WIDTH,
     });
 
     const titleText = new Text(strings.titleStringProperty, {

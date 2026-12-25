@@ -17,8 +17,19 @@ const MazeGameConstants = {
   // Player particle radius in model meters. 0.375 m matches the pixi original.
   PARTICLE_RADIUS: 0.375,
 
+  // Spacing (m) of the wall checks along a Position-mode move. Much smaller than
+  // the particle radius, so a move cannot jump over a wall.
+  POSITION_SWEEP_SPACING: 0.05,
+
+  // Gap (m) the particle must open from a wall before touching it again counts
+  // as a new collision.
+  COLLISION_RELEASE_GAP: 0.05,
+
   // Minimum model-space movement before appending another trace vertex.
   TRACE_MIN_SEGMENT_MODEL: TILE_SIZE * 0.02,
+
+  // Trace vertices per drawn path. Extending the trace redraws at most this many.
+  TRACE_POINTS_PER_PATH: 1000,
 
   // Grid dimensions (must match every level's ASCII grid).
   LEVEL_WIDTH,

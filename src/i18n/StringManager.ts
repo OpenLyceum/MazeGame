@@ -109,10 +109,19 @@ type A11yScreenSummaryStrings = {
   readonly currentLevelPatternStringProperty: TReadOnlyProperty<string>;
   readonly currentModePatternStringProperty: TReadOnlyProperty<string>;
   readonly collisionCountPatternStringProperty: TReadOnlyProperty<string>;
+  readonly positionPatternStringProperty: TReadOnlyProperty<string>;
+  readonly velocityPatternStringProperty: TReadOnlyProperty<string>;
+  readonly goalPatternStringProperty: TReadOnlyProperty<string>;
+  readonly leftPatternStringProperty: TReadOnlyProperty<string>;
+  readonly rightPatternStringProperty: TReadOnlyProperty<string>;
+  readonly upPatternStringProperty: TReadOnlyProperty<string>;
+  readonly downPatternStringProperty: TReadOnlyProperty<string>;
+  readonly freeSpacePatternStringProperty: TReadOnlyProperty<string>;
   readonly wonStatusStringProperty: TReadOnlyProperty<string>;
 };
 
 export type MazeGameA11yStrings = {
+  readonly controlModeGroupStringProperty: TReadOnlyProperty<string>;
   readonly controlPadStringProperty: TReadOnlyProperty<string>;
   readonly controlPadHelpPositionStringProperty: TReadOnlyProperty<string>;
   readonly controlPadHelpVelocityStringProperty: TReadOnlyProperty<string>;

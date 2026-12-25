@@ -23,14 +23,14 @@
     "collisionMultiplier": "×",
     "won": "Goal!",
     "resetLevel": "Reset Level",
-    "collisionWarning": "Collision!",
+    "collisionWarning": "Collision! Restart the level.",
     "nextLevel": "Next Level",
     "resetAll": "Reset All"
   },
   "info": {
     "title": "Game Information",
     "introduction": "Drive the red particle to the finish tile. Choose Position, Velocity, or Acceleration and use the control pad or the arrow keys / WASD. Reach the goal with <b>zero wall collisions</b> to win.",
-    "practiceDescription": "<b>Practice:</b> Open arena with no walls. Learn the controls.",
+    "practiceDescription": "<b>Practice:</b> Open arena with no inner walls, but touching the edge counts as a collision. Learn the controls.",
     "level1Description": "<b>Level 1:</b> A simple maze with a few walls.",
     "level2Description": "<b>Level 2:</b> A winding maze bounded by outer walls.",
     "certainDeathDescription": "<b>Certain Death:</b> A challenging maze. Good luck!"
@@ -39,15 +39,16 @@
     "particle": "Particle",
     "controlParticle": "Control particle",
     "controlParticleDescription": "Arrow keys or W, A, S, D. In Position mode, moves the particle. In Velocity mode, sets velocity. In Acceleration mode, sets acceleration.",
-    "stopMotion": "Stop motion",
-    "stopMotionDescription": "In Velocity or Acceleration mode, sets velocity or acceleration to zero."
+    "stopMotion": "Set velocity or acceleration to zero",
+    "stopMotionDescription": "In Velocity or Acceleration mode, sets velocity or acceleration to zero. With zero acceleration, the particle keeps its velocity."
   },
   "a11y": {
     "mazeGame": {
+      "controlModeGroup": "Control mode",
       "controlPad": "Control pad",
       "controlPadHelpPosition": "Drag the knob or use arrow keys to set particle position.",
       "controlPadHelpVelocity": "Drag the knob or use arrow keys to set velocity. Press Space to stop.",
-      "controlPadHelpAcceleration": "Drag the knob or use arrow keys to set acceleration. Press Space to stop.",
+      "controlPadHelpAcceleration": "Drag the knob or use arrow keys to set acceleration. Press Space to set acceleration to zero. The particle keeps its velocity.",
       "particle": "Particle",
       "particleHelpPosition": "Position mode. Use the control pad or arrow keys to move the particle.",
       "particleHelpVelocity": "Velocity mode. Use the control pad or arrow keys to set velocity.",
@@ -64,14 +65,22 @@
       "levelSelectorHelp": "Choose a maze level. Resets the current game.",
       "positionModeHelp": "Sets particle position directly.",
       "velocityModeHelp": "Sets particle velocity. Press Space to stop motion.",
-      "accelerationModeHelp": "Sets particle acceleration. Press Space to stop motion.",
+      "accelerationModeHelp": "Sets particle acceleration. Press Space to set acceleration to zero. The particle keeps its velocity.",
       "screenSummary": {
         "playArea": "Drive the red particle through the maze to the finish tile. Reach the goal with zero wall collisions to win.",
         "controlArea": "Choose Position, Velocity, or Acceleration. Use the control pad or arrow keys. Pick a level and track elapsed time and collisions.",
-        "interactionHint": "Arrow keys or W, A, S, D control the particle. Space stops motion in Velocity or Acceleration mode.",
+        "interactionHint": "Arrow keys or W, A, S, D control the particle. Space sets velocity to zero in Velocity mode, or acceleration to zero in Acceleration mode.",
         "currentLevelPattern": "Current level, {{level}}",
         "currentModePattern": "Control mode, {{mode}}",
         "collisionCountPattern": "Wall collisions, {{value}}",
+        "positionPattern": "Particle position, x {{x}} meters, y {{y}} meters, measured from the center with y increasing downward",
+        "velocityPattern": "Particle velocity, x {{x}} meters per second, y {{y}} meters per second",
+        "goalPattern": "Goal, {{horizontal}} and {{vertical}} from the particle",
+        "leftPattern": "{{distance}} meters left",
+        "rightPattern": "{{distance}} meters right",
+        "upPattern": "{{distance}} meters up",
+        "downPattern": "{{distance}} meters down",
+        "freeSpacePattern": "Free distance before a wall, {{left}}, {{right}}, {{up}}, {{down}}",
         "wonStatus": "Level complete"
       }
     }

@@ -4,6 +4,8 @@
  * Shared keyboard input logic for the global listener and the focused control pad.
  */
 
+import { getPDOMFocusedNode, type KeyboardListener, type OneKeyStroke } from "scenerystack/scenery";
+
 import MazeGameConstants from "../../MazeGameConstants.js";
 import { ControlMode } from "../model/ControlMode.js";
 import type { MazeGameModel } from "../model/MazeGameModel.js";
@@ -21,12 +23,49 @@ function axisForKey(key: string): readonly [number, number] | null {
   return MazeGameConstants.KEYBOARD_AXIS_BY_KEY[key];
 }
 
-export const applyMazeGameKeyboardInput = (model: MazeGameModel, keysPressed: string): void => {
+/**
+ * Whether the focused control handles this key itself: radio buttons and other
+ * inputs take the arrow keys and Space, buttons take Space.
+ */
+function isKeyUsedByFocusedControl(key: string): boolean {
+  const tagName = getPDOMFocusedNode()?.tagName?.toLowerCase();
+  if (tagName === "input" || tagName === "select") {
+    return key === MazeGameConstants.KEYBOARD_STOP_KEY || key.startsWith("arrow");
+  }
+  return tagName === "button" && key === MazeGameConstants.KEYBOARD_STOP_KEY;
+}
+
+/**
+ * Creates the `fire` callback for a KeyboardListener that drives the particle.
+ *
+ * SceneryStack fires once per held key and passes only that key, so the direction
+ * comes from all the keys the listener reports as held, applied once per DOM event.
+ */
+export const createMazeGameKeyboardFire = (
+  model: MazeGameModel,
+): ((event: KeyboardEvent | null, keysPressed: string, listener: KeyboardListener<OneKeyStroke[]>) => void) => {
+  let lastEvent: KeyboardEvent | null = null;
+
+  return (event, _keysPressed, listener): void => {
+    if (event !== null && event === lastEvent) {
+      return;
+    }
+    lastEvent = event;
+    applyMazeGameKeyboardInput(
+      model,
+      listener.pressedKeyStringPropertiesProperty.value
+        .map((keyProperty) => keyProperty.value)
+        .filter((key) => !isKeyUsedByFocusedControl(key)),
+    );
+  };
+};
+
+/** Apply the held keys, listed in the order they were pressed. */
+const applyMazeGameKeyboardInput = (model: MazeGameModel, activeKeys: readonly string[]): void => {
   if (model.wonProperty.value) {
     return;
   }
 
-  const activeKeys = keysPressed.split("+");
   const mode = model.controlModeProperty.value;
 
   if (activeKeys.includes(MazeGameConstants.KEYBOARD_STOP_KEY)) {
@@ -38,13 +77,14 @@ export const applyMazeGameKeyboardInput = (model: MazeGameModel, keysPressed: st
     return;
   }
 
+  // On each axis the most recently pressed key wins.
   let dx = 0;
   let dy = 0;
   for (const key of activeKeys) {
     const axis = axisForKey(key);
     if (axis) {
-      dx += axis[0];
-      dy += axis[1];
+      dx = axis[0] || dx;
+      dy = axis[1] || dy;
     }
   }
   if (dx === 0 && dy === 0) {

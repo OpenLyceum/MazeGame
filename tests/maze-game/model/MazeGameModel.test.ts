@@ -3,6 +3,7 @@ import MazeGameConstants from "../../../src/MazeGameConstants.js";
 import { ControlMode } from "../../../src/maze-game/model/ControlMode.js";
 import { LevelKey } from "../../../src/maze-game/model/Levels.js";
 import { MazeGameModel } from "../../../src/maze-game/model/MazeGameModel.js";
+import { TileType } from "../../../src/maze-game/model/TileType.js";
 
 const FIXED_DT: number = MazeGameConstants.FIXED_DT;
 
@@ -89,7 +90,7 @@ describe("MazeGameModel", () => {
     model.setControlMode(ControlMode.ACCELERATION);
     const level = model.levelProperty.value;
     const { x: wallX, y } = level.tileCenter(LEVEL1_WALL_COL, LEVEL1_WALL_ROW);
-    const approachX = wallX - MazeGameConstants.TILE_SIZE * 0.6;
+    const approachX = wallX - MazeGameConstants.TILE_SIZE;
     model.particle.setPositionXY(approachX, y);
     model.particle.setAccelerationXY(MazeGameConstants.ACCELERATION_SCALE, 0);
 
@@ -102,23 +103,95 @@ describe("MazeGameModel", () => {
     expect(model.particle.acceleration.x).toBe(0);
   });
 
-  it("holds position when already overlapping a wall in acceleration mode", () => {
-    const model = new MazeGameModel();
-    model.changeLevel(LevelKey.LEVEL_1);
-    model.setControlMode(ControlMode.ACCELERATION);
-    const level = model.levelProperty.value;
-    const { x: wallX, y } = level.tileCenter(LEVEL1_WALL_COL, LEVEL1_WALL_ROW);
-    model.particle.setPositionXY(wallX, y);
-    model.particle.setAccelerationXY(2, 0);
+  it("frees a particle left inside a wall when leaving Position mode", () => {
+    for (const mode of [ControlMode.VELOCITY, ControlMode.ACCELERATION]) {
+      const model = new MazeGameModel();
+      model.changeLevel(LevelKey.LEVEL_1);
+      const level = model.levelProperty.value;
+      const { x: wallX, y } = level.tileCenter(LEVEL1_WALL_COL, LEVEL1_WALL_ROW);
+      model.particle.setPositionXY(wallX - 3, y);
+      model.step(FIXED_DT);
+      model.particle.setPositionXY(wallX, y);
+      model.step(FIXED_DT);
+      const collisions = model.collisionsProperty.value;
 
-    const xBefore = model.particle.position.x;
-    for (let i = 0; i < 30; i++) {
+      model.setControlMode(mode);
+      const freed = model.particle.position;
+      expect(level.collidesWithTileTypeAt(TileType.WALL, freed.x, freed.y, model.particle.radius)).toBe(false);
+      expect(wallX - freed.x).toBeLessThan(1);
+
+      model.particle.setVelocityXY(-4, 0);
+      model.step(FIXED_DT);
+      expect(model.particle.position.x).toBeLessThan(freed.x);
+      expect(model.collisionsProperty.value).toBe(collisions);
+      model.dispose();
+    }
+  });
+
+  it("counts a wall crossed between two steps in Position mode", () => {
+    for (const key of [LevelKey.LEVEL_1, LevelKey.LEVEL_2, LevelKey.CERTAIN_DEATH]) {
+      const model = new MazeGameModel();
+      model.changeLevel(key);
+      const level = model.levelProperty.value;
+      const finish = level.finishPosition();
+      const goal = level.tileCenter(finish.col, finish.row);
+      const start = model.particle.position;
+      // Two pointer samples within one step, as a fast flick can produce.
+      model.particle.setPositionXY((start.x + goal.x) / 2, (start.y + goal.y) / 2);
+      model.particle.setPositionXY(goal.x, goal.y);
+      model.step(FIXED_DT);
+      expect(model.collisionsProperty.value).toBe(1);
+      expect(model.wonProperty.value).toBe(false);
+      model.resetLevel();
+      model.step(FIXED_DT);
+      expect(model.collisionsProperty.value).toBe(0);
+      model.dispose();
+    }
+  });
+
+  it("counts repeated pushes on one wall once, until the particle backs away", () => {
+    for (const mode of [ControlMode.VELOCITY, ControlMode.ACCELERATION]) {
+      const model = new MazeGameModel();
+      model.particle.setPositionXY(15, 0);
+      model.setControlMode(mode);
+      const push = (direction: number, steps: number): void => {
+        for (let i = 0; i < steps; i++) {
+          if (i % 2 === 0) {
+            if (mode === ControlMode.VELOCITY) {
+              model.particle.setVelocityXY(direction * 4, 0);
+            } else {
+              model.particle.setAccelerationXY(direction, 0);
+            }
+          }
+          model.step(FIXED_DT);
+        }
+      };
+      push(1, 240);
+      expect(model.collisionsProperty.value).toBe(1);
+      push(-1, 60);
+      push(1, 240);
+      expect(model.collisionsProperty.value).toBe(2);
+      model.dispose();
+    }
+  });
+
+  it("does not move the particle or the clock while paused", () => {
+    const model = new MazeGameModel();
+    model.setControlMode(ControlMode.VELOCITY);
+    model.particle.setVelocityXY(-1, 0);
+    for (let i = 0; i < 20; i++) {
       model.step(FIXED_DT);
     }
-
-    expect(model.particle.position.x).toBe(xBefore);
-    expect(model.particle.velocity.x).toBe(0);
-    expect(model.particle.acceleration.x).toBe(0);
+    const { x } = model.particle.position;
+    const time = model.timeProperty.value;
+    model.setPaused(true);
+    model.step(1);
+    expect(model.particle.position.x).toBe(x);
+    expect(model.timeProperty.value).toBe(time);
+    model.setPaused(false);
+    model.step(FIXED_DT);
+    expect(model.particle.position.x).toBeLessThan(x);
+    model.dispose();
   });
 });
 
